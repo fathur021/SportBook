@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { formatRupiah } from "@/lib/format-rupiah";
-import { addHoursToTime } from "@/lib/time-slots";
-import type { EquipmentItem } from "@/lib/equipment";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import { addHoursToTime } from "@/lib/booking/time-slots";
+import type { EquipmentItem } from "@/lib/equipment/equipment";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 

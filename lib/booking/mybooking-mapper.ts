@@ -1,6 +1,6 @@
 // Mengubah data booking dari database menjadi bentuk yang dipakai
 // halaman MyBooking (kartu dan tabel).
-import { toBookingEpoch } from "./datetime";
+import { toBookingEpoch } from "@/lib/common/datetime";
 export type BookingStatus = "upcoming" | "completed" | "cancelled";
 
 export type MyBookingItem = {

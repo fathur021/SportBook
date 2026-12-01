@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Images } from "lucide-react";
 
-import type { GalleryImage } from "@/lib/venue-detail";
+import type { GalleryImage } from "@/lib/venue/venue-detail";
 
 type Props = {
   images: GalleryImage[]; // diterima dari page.tsx

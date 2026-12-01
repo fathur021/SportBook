@@ -25,10 +25,12 @@ import {
   BookingDateNotAllowedError,
   listMyBookingService,
   PastDateError,
+  SlotAlreadyPassedError,
   SlotUnavailableError,
   InvalidStatusTransitionError,
   listAllBookingService,
   updateBookingStatusService,
+  
 } from "./booking.service";
 
 // 1. Cek ketersedian lapangan
@@ -135,6 +137,14 @@ export async function createBookingController(
     }
     // Tanggal sudah lewat → HTTP 400
     if (error instanceof PastDateError) {
+      return Response.json({ error: error.message }, { status: 400 });
+    }
+    // Jam mulai sudah lewat → HTTP 400.
+    if (error instanceof SlotAlreadyPassedError) {
+      return Response.json({ error: error.message }, { status: 400 });
+    }
+    // Jam mulai sudah lewat → HTTP 400
+    if (error instanceof SlotAlreadyPassedError) {
       return Response.json({ error: error.message }, { status: 400 });
     }
     // Log teknis

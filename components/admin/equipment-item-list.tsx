@@ -24,7 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 import { EquipmentRowActions } from "@/components/admin/Equipment-row-actions";
 import {
   AdminStatCards,

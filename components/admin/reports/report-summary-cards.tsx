@@ -1,4 +1,4 @@
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 
 type ReportSummaryCardsProps = {
   revenue: number;

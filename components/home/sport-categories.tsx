@@ -12,8 +12,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Container } from "@/components/layout/container";
-import type { SportCategory } from "@/lib/sports";
-import { cn } from "@/lib/utils";
+import type { SportCategory } from "@/lib/venue/sports";
+import { cn } from "@/lib/common/utils";
 
 // Ikon dipetakan lewat slug, karena komponen ikon tidak bisa disimpan di database
 const sportIcons: Record<string, LucideIcon> = {

@@ -12,8 +12,8 @@ import {
   cityOptions,
   flooringOptions,
   amenityOptions,
-} from "@/lib/filters";
-import { formatRupiah } from "@/lib/format-rupiah";
+} from "@/lib/venue/filters";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 
 // ---------------------------------------------------------------------------
 // Helper: ubah slug/value dari URL menjadi label yang readable

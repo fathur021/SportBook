@@ -16,9 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatRupiah } from "@/lib/format-rupiah";
-import type { SportDiscipline } from "@/lib/venue-detail";
-import { cn } from "@/lib/utils";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import type { SportDiscipline } from "@/lib/venue/venue-detail";
+import { cn } from "@/lib/common/utils";
 
 // Data tombol tanggal, ditaruh di luar komponen agar tidak dibuat ulang
 // setiap render.

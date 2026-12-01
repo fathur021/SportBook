@@ -7,7 +7,7 @@ import type {
   SportDiscipline,
   VenueAmenity,
   VenueDetail,
-} from "@/lib/venue-detail";
+} from "@/lib/venue/venue-detail";
 import type { getPublicVenueBySlug } from "@/modules/venues/venue.service";
 
 // Tipe satu venue hasil query getPublicVenueBySlug()

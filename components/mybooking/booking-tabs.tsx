@@ -1,7 +1,7 @@
 "use client";
 
 import { LayoutGrid, TableProperties } from "lucide-react";
-import type { BookingStatus } from "@/lib/mybooking-mapper";
+import type { BookingStatus } from "@/lib/booking/mybooking-mapper";
 
 interface BookingTabsProps {
   activeTab: BookingStatus;

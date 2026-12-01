@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { BadgeCheck, CircleAlert, ImageIcon, Users } from "lucide-react";
 
-import { formatRupiah } from "@/lib/format-rupiah";
-import type { GalleryImage, SportDiscipline } from "@/lib/venue-detail";
-import { cn } from "@/lib/utils";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import type { GalleryImage, SportDiscipline } from "@/lib/venue/venue-detail";
+import { cn } from "@/lib/common/utils";
 
 interface AvailableCourtProps {
   disciplines: SportDiscipline[];

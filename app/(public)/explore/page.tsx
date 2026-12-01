@@ -7,14 +7,14 @@ import { Container } from "@/components/layout/container";
 import { VenueListings } from "@/components/venues/venue-listings";
 import { VenuePagination } from "@/components/venues/venue-pagination";
 
-import { filterVenues } from "@/lib/filter-venues";
-import { paginate, parsePage } from "@/lib/pagination";
+import { filterVenues } from "@/lib/venue/filter-venues";
+import { paginate, parsePage } from "@/lib/common/pagination";
 
-// [HAPUS] Baris lama: import { venueListings } from "@/lib/listings";
+// [HAPUS] Baris lama: import { venueListings } from "@/lib/venue/listings";
 
 // [TAMBAH] Ambil data asli dari database dan ubah bentuknya.
 import { listPublicVenues } from "@/modules/venues/venue.service";
-import { toVenueListing } from "@/lib/venue-listings";
+import { toVenueListing } from "@/lib/venue/venue-listings";
 
 // [TAMBAH] Supaya data selalu diambil ulang saat halaman dibuka,
 // tidak dibekukan sekali saat proses build.

@@ -7,9 +7,9 @@ import { PlusCircle } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { MyBookingView } from "@/components/mybooking/mybooking-view";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { listMyBookingService } from "@/modules/bookings/booking.service";
-import { toMyBookingItems } from "@/lib/mybooking-mapper";
+import { toMyBookingItems } from "@/lib/booking/mybooking-mapper";
 
 export default async function MyBookingPage() {
   // Wajib login. Kalau belum login, arahkan ke halaman login.

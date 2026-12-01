@@ -17,8 +17,8 @@ import { Heart, MapPin, ShieldCheck, Star, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import type { VenueListing } from "@/lib/listings";
-import { formatRupiah } from "@/lib/format-rupiah";
+import type { VenueListing } from "@/lib/venue/listings";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 
 // ---------------------------------------------------------------------------
 // Tipe Props untuk komponen VenueListingCard

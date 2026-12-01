@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth"; // Mengambil instance Better Auth yang sudah dikonfigurasi.
+import { auth } from "@/lib/auth/auth"; // Mengambil instance Better Auth yang sudah dikonfigurasi.
 
 // Tipe hasil yang dikembalikan service ke controller.
 import type { ChangePasswordInput } from "./change-password.schema"; // Mengambil tipe hasil validasi dari file schema.

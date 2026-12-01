@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import type { AdminSettings } from "@/lib/redux/admin-api";
-import { CANCELLATION_POLICY_OPTIONS } from "@/lib/settings";
+import { CANCELLATION_POLICY_OPTIONS } from "@/lib/common/settings";
 
 // Field aturan booking yang dipakai form ini.
 type BookingRulesValues = Pick<

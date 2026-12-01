@@ -9,7 +9,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 // Hook yang sama dengan kartu statistik.
 // RTK Query menggabungkan request, jadi API tetap dipanggil satu kali.
 import { useGetAdminDashboardQuery } from "@/lib/redux/admin-api";

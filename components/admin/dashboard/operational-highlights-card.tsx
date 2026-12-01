@@ -8,7 +8,7 @@ import {
   useGetAdminVenuesQuery,
   type AdminUser,
 } from "@/lib/redux/admin-api";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/common/utils";
 
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;

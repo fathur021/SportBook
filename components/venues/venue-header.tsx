@@ -3,7 +3,7 @@ import { Clock, MapPin, Navigation, Share2 as Share, Heart, Star } from "lucide-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { VenueBreadcrumb } from "@/components/venues/venue-breadcrumb";
-import type { VenueDetail } from "@/lib/venue-detail";
+import type { VenueDetail } from "@/lib/venue/venue-detail";
 
 export function VenueHeader({ venue }: { venue: VenueDetail }) {
   //                          └───┬───┘

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 import {
   Calendar,
   Clock,

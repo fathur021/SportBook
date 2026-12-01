@@ -1,6 +1,6 @@
 import { SlotCard } from "./slot-card";
 import { Container } from "@/components/layout/container";
-import type { CourtSlots } from "@/lib/slot";
+import type { CourtSlots } from "@/lib/booking/slot";
 
 export function TrendingSlots({ courts }: { courts: CourtSlots[] }) {
   return (

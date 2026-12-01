@@ -4,8 +4,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { Container } from "@/components/layout/container";
 import { Card } from "@/components/ui/card";
-import { formatRupiah } from "@/lib/format-rupiah";
-import { auth } from "@/lib/auth";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import { auth } from "@/lib/auth/auth";
 import { getBookingReceiptService } from "@/modules/bookings/booking.service";
 
 import {

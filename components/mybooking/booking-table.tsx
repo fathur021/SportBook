@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 import { QrCode, RotateCw } from "lucide-react";
 import {
   getBookingBadge,
   type BookingBadgeTone,
   type MyBookingItem,
-} from "@/lib/mybooking-mapper";
+} from "@/lib/booking/mybooking-mapper";
 
 interface BookingTableProps {
   bookings: MyBookingItem[];

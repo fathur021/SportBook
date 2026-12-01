@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/common/prisma";
 import { Prisma } from "@/lib/generated/prisma/client";
 
 // Objek reusable untuk menentukan kolom apa saja yang diambil dari tabel Booking
@@ -77,6 +77,7 @@ export function findCourtById(
           name: true,
           slug: true,
           isActive: true,
+          timeZone: true,
         },
       },
     },
@@ -233,6 +234,7 @@ export function findCourtByIdOutsideTransaction(courtId: string) {
           name: true, // Nama venue
           slug: true, // Slug venue
           isActive: true, // Status aktif venue
+          timeZone: true, // Zona waktu venue
         },
       },
     },
@@ -325,4 +327,66 @@ export async function findBookingByPaymentId(paymentId: string) {
   });
 
   return payment?.booking ?? null;
+}
+
+// Mengunci satu pasangan venue + tanggal selama transaksi berjalan.
+// Tujuannya: dua request yang memesan tanggal yang sama tidak BALAP
+// melihat database yang belum berubah.
+//
+// pg_advisory_xact_lock = kunci khusus PostgreSQL yang dilepas otomatis
+// ketika transaksi selesai (commit) atau gagal (rollback).
+export async function acquireVenueDateLock(
+  tx: Prisma.TransactionClient,
+  venueId: string,
+  playDate: string,
+) {
+  // Kunci dibuat dari teks, lalu diubah jadi angka oleh hashtext().
+  // Contoh: "booking:venue-123:2026-12-01".
+  const key = `booking:${venueId}:${playDate}`;
+
+  // Cast ::bigint sengaja ditambahkan supaya cocok dengan tipe kunci
+  // yang diterima pg_advisory_xact_lock.
+  // Cast ::text juga penting: hasil fungsi itu bertipe void, dan Prisma
+  // tidak bisa membaca kolom void. Setelah jadi teks, hasilnya aman.
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${key})::bigint)::text`;
+}
+
+// Mengambil pemakaian peralatan dari booking yang masih aktif.
+// Dipakai untuk menghitung stok sewa pada jam yang beririsan.
+//
+// Contoh:
+// - booking A 18:00-19:00 pakai 2 raket
+// - booking B 19:00-20:00 pakai 1 raket
+// Keduanya TIDAK beririsan, jadi tidak dijumlahkan.
+export function findOverlappingEquipmentUsage(
+  tx: Prisma.TransactionClient | typeof prisma,
+  args: {
+    venueId: string;
+    playDate: string;
+    equipmentIds: string[];
+    statuses: string[];
+  },
+) {
+  return tx.bookingEquipment.findMany({
+    where: {
+      // Hanya peralatan yang diminta user.
+      equipmentId: { in: args.equipmentIds },
+      booking: {
+        // Peralatan harus masih satu venue dengan lapangan yang dipesan.
+        court: { venueId: args.venueId },
+        // Pemakaian dihitung per tanggal main.
+        playDate: args.playDate,
+        // Yang dihitung hanya booking yang masih menahan slot.
+        status: { in: args.statuses },
+      },
+    },
+    select: {
+      equipmentId: true,
+      quantity: true,
+      // Jam booking diambil supaya service bisa mengecek irisan.
+      booking: {
+        select: { startTime: true, endTime: true },
+      },
+    },
+  });
 }

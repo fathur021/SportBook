@@ -4,10 +4,10 @@ import { SportCategories } from "@/components/home/sport-categories"
 import { PopularVenues } from "@/components/venues/popular-venues"
 import { TrendingSlots } from "@/components/courts/trending-slots"
 
-import { trendingSlots } from "@/lib/slot"
-import { sportCategories } from "@/lib/sports"
+import { trendingSlots } from "@/lib/booking/slot"
+import { sportCategories } from "@/lib/venue/sports"
 import { listPopularVenues } from "@/modules/venues/venue.service"
-import { toPopularVenues } from "@/lib/popular-venues"
+import { toPopularVenues } from "@/lib/venue/popular-venues"
 
 const page = async () => {
   const venuesFromDb = await listPopularVenues()

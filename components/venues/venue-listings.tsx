@@ -8,7 +8,7 @@
 // ---------------------------------------------------------------------------
 
 import { VenueListingCard } from "@/components/venues/venue-listing-card";
-import type { VenueListing } from "@/lib/listings";
+import type { VenueListing } from "@/lib/venue/listings";
 
 // ---------------------------------------------------------------------------
 // Tipe Props untuk komponen VenueListings

@@ -37,7 +37,7 @@ import { Input } from "@/components/ui/input";
 import {
   useGetAdminBookingsQuery,
 } from "@/lib/redux/admin-api";
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 
 export default function AdminBookingsPage() {
   const [playDate, setPlayDate] = useState("");

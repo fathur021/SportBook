@@ -1,6 +1,6 @@
 "use client";
 
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 import {
   Table,
   TableBody,

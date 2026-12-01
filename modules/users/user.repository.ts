@@ -1,5 +1,5 @@
 import { Prisma } from "@/lib/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/common/prisma";
 
 const userListSelect = {
   id: true,

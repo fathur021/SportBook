@@ -5,9 +5,9 @@ import Link from "next/link";
 import { ChevronRight, Zap } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
-import type { CourtSlots, TagTone } from "@/lib/slot";
-import { formatRupiah } from "@/lib/format-rupiah";
-import { cn } from "@/lib/utils";
+import type { CourtSlots, TagTone } from "@/lib/booking/slot";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import { cn } from "@/lib/common/utils";
 
 const toneClass: Record<TagTone, string> = {
   emerald: "bg-emerald-100 text-emerald-800",

@@ -9,7 +9,7 @@ import {
   Video,
   Whistle,
 } from "lucide-react";
-import { VenueAmenity } from "@/lib/venue-detail";
+import { VenueAmenity } from "@/lib/venue/venue-detail";
 
 // Ikon kustom karena Lucide belum menyediakan raket padel dan bola futsal.
 function RacketIcon({ className }: { className?: string }) {

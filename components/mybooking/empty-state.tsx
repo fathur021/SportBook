@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Ticket, ArrowRight } from "lucide-react";
-import type { BookingStatus } from "@/lib/mybooking-mapper";
+import type { BookingStatus } from "@/lib/booking/mybooking-mapper";
 
 interface EmptyStateProps {
   status: BookingStatus;

@@ -1,4 +1,4 @@
-import { getRequestSession } from "@/lib/auth-session";
+import { getRequestSession } from "@/lib/auth/auth-session";
 import { requireAdmin } from "./auth.guard";
 
 export async function getMeController(request: Request): Promise<Response> {

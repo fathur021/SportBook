@@ -8,7 +8,7 @@ import { BookingTabs } from "@/components/mybooking/booking-tabs";
 import { BookingCard } from "@/components/mybooking/booking-card";
 import { BookingTable } from "@/components/mybooking/booking-table";
 import { EmptyBookingState } from "@/components/mybooking/empty-state";
-import type { BookingStatus, MyBookingItem } from "@/lib/mybooking-mapper";
+import type { BookingStatus, MyBookingItem } from "@/lib/booking/mybooking-mapper";
 
 interface MyBookingViewProps {
   bookings: MyBookingItem[];

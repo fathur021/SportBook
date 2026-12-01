@@ -8,9 +8,9 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 import { useGetAdminDashboardQuery } from "@/lib/redux/admin-api";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/common/utils";
 
 const STAT_STYLES = {
   total: { icon: Banknote, iconClass: "bg-emerald-600 text-white" },

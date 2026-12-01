@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CalendarClock, Clock3, CreditCard } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/common/utils";
 import { BookingRulesSection } from "@/components/admin/settings/sections/booking-rules-section";
 import { OperatingHoursSection } from "@/components/admin/settings/sections/operating-hours-section";
 import { PaymentSection } from "@/components/admin/settings/sections/payment-section";

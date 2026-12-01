@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/common/prisma";
 
 import type { UpdateSettingsInput } from "./settings.schema";
 const SETTING_ID = "global";

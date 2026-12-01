@@ -2,7 +2,7 @@ import {
   MAX_DAYS_AHEAD,
   toDateKey,
   type AvailabilityByDate,
-} from "@/lib/booking-dates";
+} from "@/lib/booking/booking-dates";
 import { getCourtAvailabilityRangeService } from "@/modules/bookings/booking.service";
 
 export async function getCourtAvailability(

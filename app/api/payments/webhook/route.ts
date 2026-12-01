@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/common/prisma";
 import crypto from "crypto";
 
 // Midtrans kirim POST ke URL ini setiap kali status pembayaran berubah

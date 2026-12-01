@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cityOptions, sportOptions, timeOptions } from "@/lib/filters";
+import { cityOptions, sportOptions, timeOptions } from "@/lib/venue/filters";
 
 type FieldProps = {
   id: string;

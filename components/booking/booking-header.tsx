@@ -1,4 +1,4 @@
-import type { SportDiscipline, VenueDetail } from "@/lib/venue-detail";
+import type { SportDiscipline, VenueDetail } from "@/lib/venue/venue-detail";
 
 import Image from "next/image";
 import {
@@ -8,7 +8,7 @@ import {
   CircleDot,
 } from "lucide-react";
 
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 
 interface BookingHeaderProps {
   venue: VenueDetail;

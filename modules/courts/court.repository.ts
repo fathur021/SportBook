@@ -1,5 +1,5 @@
 // Mengimpor koneksi database Prisma Client singleton
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/common/prisma";
 // Mengimpor tipe TypeScript input yang sudah divalidasi oleh Zod schema
 import type { CreateCourtInput, UpdateCourtInput } from "./court.schema";
 

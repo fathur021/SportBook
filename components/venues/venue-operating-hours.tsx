@@ -1,4 +1,4 @@
-import type { OperatingSchedule } from "@/lib/venue-detail";
+import type { OperatingSchedule } from "@/lib/venue/venue-detail";
 interface VenueOperatingHoursProps {
   badge?: string;
   schedules?: OperatingSchedule[];

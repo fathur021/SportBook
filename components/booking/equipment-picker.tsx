@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { formatRupiah } from "@/lib/format-rupiah";
-import type { EquipmentItem } from "@/lib/equipment";
-import { cn } from "@/lib/utils";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import type { EquipmentItem } from "@/lib/equipment/equipment";
+import { cn } from "@/lib/common/utils";
 import { SearchInput } from "@/components/admin/search-input";
 
 type EquipmentPickerProps = {

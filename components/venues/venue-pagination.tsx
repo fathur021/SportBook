@@ -7,7 +7,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import type { SearchParams } from "@/lib/filter-venues";
+import type { SearchParams } from "@/lib/venue/filter-venues";
 
 type Props = {
   currentPage: number;

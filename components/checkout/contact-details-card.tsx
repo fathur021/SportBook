@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Lock, User, Mail, MessageSquare } from "lucide-react";
-import type { UserProfile } from "@/lib/user";
+import type { UserProfile } from "@/lib/common/user";
 
 type Props = {
   user: UserProfile;

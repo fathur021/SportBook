@@ -3,7 +3,7 @@
 // yang dipakai kartu di halaman Explore.
 // ---------------------------------------------------------------------------
 
-import type { VenueListing } from "@/lib/listings";
+import type { VenueListing } from "@/lib/venue/listings";
 import type { listPublicVenues } from "@/modules/venues/venue.service";
 
 // Tipe satu buah venue hasil query listPublicVenues()

@@ -17,7 +17,7 @@ import {
   useGetAdminBookingsQuery,
   type AdminBooking,
 } from "@/lib/redux/admin-api";
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 
 const statusStyles: Record<AdminBooking["status"], string> = {
   PENDING: "bg-amber-50 text-amber-700",

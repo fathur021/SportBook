@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { AdminSettings } from "@/lib/redux/admin-api";
-import { PAYMENT_WINDOW_OPTIONS } from "@/lib/settings";
+import { PAYMENT_WINDOW_OPTIONS } from "@/lib/common/settings";
 
 // Field pembayaran yang dipakai form ini.
 type PaymentValues = Pick<

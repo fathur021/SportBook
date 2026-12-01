@@ -11,7 +11,7 @@ import { Container } from "@/components/layout/container";
 import { VenueBreadcrumb } from "@/components/venues/venue-breadcrumb";
 import { ContactDetailsCard } from "@/components/checkout/contact-details-card";
 import { PaymentMethodCard } from "@/components/checkout/payment-method-card";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { getBookingReceiptService } from "@/modules/bookings/booking.service";
 
 const HOLD_MS = 10 * 60 * 1000; // 10 menit

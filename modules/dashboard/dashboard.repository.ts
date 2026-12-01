@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/common/prisma";
 
 // Menjumlahkan nominal pembayaran lunas dalam rentang waktu tertentu.
 // start = awal hari, end = awal hari berikutnya.

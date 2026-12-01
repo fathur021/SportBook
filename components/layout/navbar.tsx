@@ -6,7 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavbarAuth } from "@/components/layout/navbar-auth";
 import { Container } from "@/components/layout/container";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/common/utils";
 
 const links = [
   { title: "Home", href: "/" },

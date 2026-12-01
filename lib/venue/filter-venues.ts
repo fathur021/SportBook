@@ -10,7 +10,7 @@
 // 3. Evaluasi setiap venue: jika ada satu saja kriteria yang tidak cocok, venue diabaikan.
 // ---------------------------------------------------------------------------
 
-import type { VenueListing } from "@/lib/listings";
+import type { VenueListing } from "@/lib/venue/listings";
 
 // Tipe parameter pencarian yang diterima dari URL / Next.js Page searchParams
 export type SearchParams = {

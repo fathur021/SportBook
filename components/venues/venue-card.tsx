@@ -19,8 +19,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatRupiah } from "@/lib/format-rupiah";
-import type { FacilityKey, Venue } from "@/lib/listings";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import type { FacilityKey, Venue } from "@/lib/venue/listings";
 
 const facilityMap: Record<FacilityKey, { label: string; icon: LucideIcon }> = {
   "ac-lounge": { label: "AC Lounge", icon: AirVent },

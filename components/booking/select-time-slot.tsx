@@ -1,10 +1,10 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { minutesToTime, timeToMinutes } from "@/lib/datetime";
-import { formatRupiah } from "@/lib/format-rupiah";
-import { getTimeSlotBands, type TimeSlotOption } from "@/lib/time-slots";
-import { cn } from "@/lib/utils";
+import { minutesToTime, timeToMinutes } from "@/lib/common/datetime";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import { getTimeSlotBands, type TimeSlotOption } from "@/lib/booking/time-slots";
+import { cn } from "@/lib/common/utils";
 
 type SelectTimeSlotProps = {
   slots: TimeSlotOption[];
@@ -19,6 +19,7 @@ type SelectTimeSlotProps = {
 
 // [TAMBAH] Cek apakah mulai di slot ini muat untuk seluruh durasi.
 // Contoh durasi 2 jam: slot 09:00 butuh 09:00 dan 10:00 sama-sama kosong.
+// Slot yang sudah lewat juga dianggap tidak tersedia.
 function isRangeAvailable(
   slotTime: string,
   durationHours: number,
@@ -34,7 +35,8 @@ function isRangeAvailable(
       (slot) => (slot.time.split(" - ")[0] ?? "") === neededTime,
     );
 
-    if (!nextSlot || nextSlot.booked) return false;
+    // Kalau jamnya sudah lewat, durasi berapa pun tidak boleh dipilih.
+    if (!nextSlot || nextSlot.booked || nextSlot.past) return false;
   }
   return true;
 }
@@ -86,10 +88,12 @@ export function SelectTimeSlot({
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                 {band.slots.map((slot) => {
                   const selected = value === slot.time;
-                  // [TAMBAH] Slot tidak bisa dipilih kalau sudah dibooked
-                  // atau sisa jamnya tidak cukup untuk durasi yang dipilih.
+                  // [TAMBAH] Slot tidak bisa dipilih kalau sudah dibooked,
+                  // jamnya sudah lewat, atau sisa jamnya tidak cukup
+                  // untuk durasi yang dipilih.
                   const unavailable =
                     slot.booked ||
+                    slot.past ||
                     !isRangeAvailable(slot.time, safeDuration, slots);
 
                   
@@ -145,11 +149,13 @@ export function SelectTimeSlot({
                               : "bg-emerald-100 text-emerald-700",
                         )}
                       >
-                        {slot.booked
-                          ? "Booked"
-                          : unavailable
-                            ? "Unavailable"
-                            : "Available"}
+                        {slot.past
+                          ? "Passed"
+                          : slot.booked
+                            ? "Booked"
+                            : unavailable
+                              ? "Unavailable"
+                              : "Available"}
                       </span>
                     </button>
                   );

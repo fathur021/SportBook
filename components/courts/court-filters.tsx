@@ -17,9 +17,9 @@ import {
   MIN_PRICE,
   sportFilterOptions,
   timeSlotOptions,
-} from "@/lib/filters";
-import { formatRupiah } from "@/lib/format-rupiah";
-import { cn } from "@/lib/utils";
+} from "@/lib/venue/filters";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import { cn } from "@/lib/common/utils";
 
 const parseList = (value: string | null) =>
   value?.split(",").filter(Boolean) ?? [];

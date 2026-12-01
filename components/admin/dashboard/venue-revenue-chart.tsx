@@ -9,7 +9,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 // Hook yang sama, jadi tidak ada request tambahan.
 import { useGetAdminDashboardQuery } from "@/lib/redux/admin-api";
 

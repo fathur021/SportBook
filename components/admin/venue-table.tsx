@@ -12,8 +12,8 @@ import {
   MapPin,
   Star,
 } from "lucide-react";
-import { formatRupiah } from "@/lib/format-rupiah";
-import { cn } from "@/lib/utils";
+import { formatRupiah } from "@/lib/common/format-rupiah";
+import { cn } from "@/lib/common/utils";
 import {
   Table,
   TableBody,

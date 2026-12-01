@@ -1,6 +1,9 @@
-import { minutesToTime, timeToMinutes } from "@/lib/datetime";
+import { minutesToTime, timeToMinutes } from "@/lib/common/datetime";
 
-export type TimeSlotOption = {time:string, booked?:boolean}
+// Satu pilihan jam di halaman booking.
+// booked = sudah dipesan orang lain.
+// past = jam mulai sudah lewat, jadi tidak boleh dipilih lagi.
+export type TimeSlotOption = { time: string; booked?: boolean; past?: boolean };
 // Menambah jam pada string "HH:MM". Contoh: ("09:00", 2) => "11:00".
 // Dipakai untuk menghitung jam selesai sesuai durasi sesi.
 export function addHoursToTime(time: string, hours: number) {

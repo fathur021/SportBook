@@ -5,13 +5,13 @@ import { ReservationDatePicker } from "@/components/booking/reservation-date-pic
 import { SelectTimeSlot } from "@/components/booking/select-time-slot";
 import { EquipmentPicker } from "@/components/booking/equipment-picker";
 import { BookingSummary } from "@/components/booking/booking-summary";
-import type { AvailabilityByDate } from "@/lib/booking-dates";
-import type { TimeSlotOption } from "@/lib/time-slots";
-import type { EquipmentItem } from "@/lib/equipment";
+import type { AvailabilityByDate } from "@/lib/booking/booking-dates";
+import type { TimeSlotOption } from "@/lib/booking/time-slots";
+import type { EquipmentItem } from "@/lib/equipment/equipment";
 import {
   toTimeSlotOptions,
   type AvailabilitySlot,
-} from "@/lib/availability-slots";
+} from "@/lib/booking/availability-slots";
 
 type BookingFormProps = {
   availability: AvailabilityByDate;

@@ -1,5 +1,5 @@
 import { requireUser } from "@/modules/auth/auth.guard";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/common/prisma";
 import { getSettingsService } from "@/modules/settings/settings.service";
 
 export async function POST(

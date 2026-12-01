@@ -2,7 +2,7 @@
 import { notFound } from "next/navigation";
 import { getPublicVenueBySlug } from "@/modules/venues/venue.service";
 import { getSettingsService } from "@/modules/settings/settings.service";
-import { toVenueDetail } from "@/lib/venue-detail-mapper";
+import { toVenueDetail } from "@/lib/venue/venue-detail-mapper";
 
 // Mengimpor komponen-komponen UI penyusun halaman venue detail
 import { Container } from "@/components/layout/container";

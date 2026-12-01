@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/common/utils";
 import {
   MAX_DAYS_AHEAD,
   toDateKey,
   type AvailabilityByDate,
-} from "@/lib/booking-dates";
+} from "@/lib/booking/booking-dates";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

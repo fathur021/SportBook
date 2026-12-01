@@ -1,4 +1,4 @@
-import { getRequestSession } from "@/lib/auth-session";
+import { getRequestSession } from "@/lib/auth/auth-session";
 
 export async function requireAdmin(request: Request) {
   const session = await getRequestSession(request);

@@ -2,13 +2,13 @@ import { Container } from "@/components/layout/container";
 import { VenueBreadcrumb } from "@/components/venues/venue-breadcrumb";
 import { BookingHeader } from "@/components/booking/booking-header";
 import { BookingForm } from "@/components/booking/booking-form";
-import { getCourtAvailability } from "@/lib/availability";
-import { toEquipmentItems } from "@/lib/equipment-mapper";
-import { toVenueDetail } from "@/lib/venue-detail-mapper";
+import { getCourtAvailability } from "@/lib/booking/availability";
+import { toEquipmentItems } from "@/lib/equipment/equipment-mapper";
+import { toVenueDetail } from "@/lib/venue/venue-detail-mapper";
 import { getPublicVenueBySlug } from "@/modules/venues/venue.service";
 import { getSettingsService } from "@/modules/settings/settings.service";
 import { notFound } from "next/navigation";
-import { toTimeSlotOptions } from "@/lib/availability-slots";
+import { toTimeSlotOptions } from "@/lib/booking/availability-slots";
 import { getAvailabilityService } from "@/modules/bookings/booking.service";
 import { listActiveEquipmentsByVenueSlugService } from "@/modules/equipment/equipment.service";
 

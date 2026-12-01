@@ -1,12 +1,13 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/common/prisma";
 import {
   getBusinessDateKey,
   isTimeOverlap,
   minutesToTime,
   parseDateKey,
   timeToMinutes,
+  toBookingEpoch,
   toDateKey,
-} from "@/lib/datetime";
+} from "@/lib/common/datetime";
 import { CourtNotFoundError } from "../courts/court.service"; // import error dari court
 import {
   findBookingById,
@@ -21,6 +22,8 @@ import {
   findBookingByOrderCode,
   findBookingByPaymentId,
   cancelExpiredBookings,
+  acquireVenueDateLock,
+  findOverlappingEquipmentUsage,
 } from "./booking.repository"; // import fungsi query dari repository
 import type { CreateBookingInput } from "./booking.schema"; // mengimport
 import { getSettingsService } from "../settings/settings.service";
@@ -46,11 +49,32 @@ export class EquipmentUnavailableError extends Error {
     this.name = "EquipmentUnavailableError";
   }
 }
-// Error HTTP 409: stok equipment tidak mencukupi jumlah yang diminta
+// Error HTTP 409: stok equipment tidak mencukupi jumlah yang diminta.
+// remaining = sisa unit yang masih bisa dipakai pada jam tersebut.
+// Kalau remaining tidak dikirim, pesannya memakai format lama.
 export class EquipmentStockError extends Error {
-  constructor(name: string) {
-    super(`Stok ${name} tidak mencukupi`);
+  constructor(name: string, remaining?: number) {
+    // Pesan dibuat dinamis supaya user tahu sisa stoknya.
+    const pesan =
+      remaining === undefined
+        ? `Stok ${name} tidak mencukupi`
+        : `Stok ${name} tersisa ${remaining} unit`;
+
+    // Kirim pesan ke Error induk.
+    super(pesan);
+    // Nama error dipakai controller untuk memilih status HTTP.
     this.name = "EquipmentStockError";
+  }
+}
+
+// Error HTTP 400: user memesan slot baru yang jam mulai sudah lewat.
+// Ini beda dengan PastDateError, yang hanya menolak tanggal lewat.
+export class SlotAlreadyPassedError extends Error {
+  constructor() {
+    // Pesan singkat dan langsung bisa ditampilkan ke user.
+    super("Jam mulai sudah lewat, silakan pilih slot lain");
+    // Nama error dipakai controller untuk memetakan ke HTTP 400.
+    this.name = "SlotAlreadyPassedError";
   }
 }
 // Error saat jam main keluar dari jam operasional.
@@ -157,6 +181,13 @@ export async function getAvailabilityService(
   // Jam tutup dalam menit.
   const closingMinutes = timeToMinutes(settings.closeTime);
 
+  // Tanggal "hari ini" mengikuti zona waktu venue, bukan zona server.
+  // Contoh venue di Jakarta tetap memakai WIB walaupun server di UTC.
+  const todayKey = getBusinessDateKey(new Date(), court.venue.timeZone);
+
+  // Simpan waktu sekarang sekali supaya semua slot memakai acuan yang sama.
+  const now = Date.now();
+
   // Ambil semua booking yang masih aktif pada tanggal itu.
   const existingBookings = await findBookingConflictList(
     prisma,
@@ -187,8 +218,24 @@ export async function getAvailabilityService(
       isTimeOverlap(startTime, endTime, existing.startTime, existing.endTime),
     );
 
-    // Simpan slot.
-    slots.push({ startTime, endTime, isBooked });
+    // Ubah jam mulai menjadi waktu absolut agar bisa dibandingkan dengan sekarang.
+    // toBookingEpoch sudah memperhitungkan zona waktu venue.
+    const startEpoch = toBookingEpoch(
+      playDate,
+      startTime,
+      court.venue.timeZone,
+    );
+
+    // Slot dianggap lewat hanya kalau tanggalnya hari ini
+    // dan jam mulai sudah berada di sebelum atau tepat saat sekarang.
+    const isPast =
+      playDate === todayKey &&
+      !Number.isNaN(startEpoch) &&
+      startEpoch <= now;
+
+    // Simpan slot beserta keterangan lewatnya.
+    // isPast nanti dipakai UI untuk mematikan tombol.
+    slots.push({ startTime, endTime, isBooked, isPast });
   }
 
   // Kembalikan data ke pemanggil.
@@ -255,37 +302,6 @@ export async function createBookingService(
   // Nilai ini yang nanti disimpan ke database.
   const endTime = minutesToTime(endMinutes);
 
-  // Ambil tanggal hari ini dari server, format "YYYY-MM-DD".
-  const today = getBusinessDateKey();
-
-  // Tanggal yang sudah lewat selalu ditolak.
-  // Perbandingan teks tanggal berformat YYYY-MM-DD sama hasilnya
-  // dengan perbandingan tanggal biasa.
-  if (input.playDate < today) {
-    throw new PastDateError();
-  }
-
-  // Kalau admin mematikan booking hari yang sama,
-  // dan tanggal yang dipilih adalah hari ini, tolak.
-  if (!settings.allowSameDayBooking && input.playDate === today) {
-    throw new BookingDateNotAllowedError(
-      "Booking untuk hari ini sedang tidak dibuka",
-    );
-  }
-
-  // Hitung tanggal paling jauh yang boleh dipesan.
-  // Contoh: hari ini + 30 hari.
-  const lastAllowedDate = getBusinessDateKey(
-    new Date(Date.now() + settings.maxAdvanceDays * DAY_MS),
-  );
-
-  // Tolak kalau tanggal yang dipilih melewati batas itu.
-  if (input.playDate > lastAllowedDate) {
-    throw new BookingDateNotAllowedError(
-      `Booking hanya bisa dilakukan maksimal ${settings.maxAdvanceDays} hari ke depan`,
-    );
-  }
-
   // Buka transaksi database.
   // Semua perintah di dalamnya dianggap satu kesatuan.
   // Kalau ada satu error, semua perubahan dibatalkan.
@@ -300,6 +316,58 @@ export async function createBookingService(
     if (!court || !court.isActive || !court.venue.isActive) {
       throw new CourtNotFoundError();
     }
+
+    // Simpan waktu sekarang sekali supaya semua pengecekan memakai acuan yang sama.
+    const now = Date.now();
+
+    // Tanggal hari ini ikut zona waktu venue, bukan zona server.
+    // Contoh: venue Jakarta tetap memakai WIB walaupun server memakai UTC.
+    const todayKey = getBusinessDateKey(new Date(now), court.venue.timeZone);
+
+    // Tanggal yang sudah lewat selalu ditolak.
+    // Format YYYY-MM-DD membuat perbandingan teks sama dengan perbandingan tanggal.
+    if (input.playDate < todayKey) {
+      throw new PastDateError();
+    }
+
+    // Kalau admin mematikan booking hari yang sama dan user memilih hari ini,
+    // permintaan ditolak lebih awal.
+    if (!settings.allowSameDayBooking && input.playDate === todayKey) {
+      throw new BookingDateNotAllowedError(
+        "Booking untuk hari ini sedang tidak dibuka",
+      );
+    }
+
+    // Batas paling jauh juga dihitung dari hari ini menurut venue.
+    const lastAllowedDate = getBusinessDateKey(
+      new Date(now + settings.maxAdvanceDays * DAY_MS),
+      court.venue.timeZone,
+    );
+
+    if (input.playDate > lastAllowedDate) {
+      throw new BookingDateNotAllowedError(
+        `Booking hanya bisa dilakukan maksimal ${settings.maxAdvanceDays} hari ke depan`,
+      );
+    }
+
+    // Ubah jam mulai ke waktu absolut menurut zona waktu venue.
+    // Dipakai supaya pengecekan tidak bergantung pada zona server.
+    const startEpoch = toBookingEpoch(
+      input.playDate,
+      input.startTime,
+      court.venue.timeZone,
+    );
+
+    // Kalau jam mulai sudah lewat, hentikan sebelum ada perubahan apa pun.
+    // Ini melindungi API, jadi tidak bergantung pada tombol yang mati di UI.
+    if (!Number.isNaN(startEpoch) && startEpoch <= now) {
+      throw new SlotAlreadyPassedError();
+    }
+
+    // Kunci venue + tanggal selama transaksi ini berjalan.
+    // Dua booking bersamaan jadi antre, bukan saling mengabaikan.
+    // Kunci dilepas otomatis saat transaksi selesai atau gagal.
+    await acquireVenueDateLock(tx, court.venue.id, input.playDate);
 
     // Lepas slot yang hold-nya sudah habis sebelum cek bentrok.
     // tx dipakai supaya ikut transaksi yang sama.
@@ -365,6 +433,16 @@ export async function createBookingService(
       // [...] mengubahnya menjadi array biasa.
       const equipmentIds = [...quantityByEquipment.keys()];
 
+      // Ambil unit yang sedang dipakai booking aktif lain pada jam yang sama.
+      // Karena kunci venue+tanggal sudah diambil, hasilnya tidak berubah
+      // di tengah proses ini.
+      const usageRows = await findOverlappingEquipmentUsage(tx, {
+        venueId: court.venue.id,
+        playDate: input.playDate,
+        equipmentIds,
+        statuses: ACTIVE_STATUSES,
+      });
+
       // Ambil data equipment dari database.
       // Hanya equipment milik venue ini yang diambil.
       const equipmentRows = await findEquipmentsForBooking(
@@ -392,9 +470,29 @@ export async function createBookingService(
           throw new EquipmentUnavailableError();
         }
 
-        // Tolak kalau stok lebih sedikit dari jumlah yang diminta.
-        if (equipment.stock < quantity) {
-          throw new EquipmentStockError(equipment.name);
+        // Hitung unit yang dipakai booking lain yang jamnya beririsan.
+        // Contoh: booking 18:00-19:00 dan 19:00-20:00 tidak dihitung bersama.
+        const used = usageRows
+          .filter(
+            (row) =>
+              row.equipmentId === equipmentId &&
+              isTimeOverlap(
+                input.startTime,
+                endTime,
+                row.booking.startTime,
+                row.booking.endTime,
+              ),
+          )
+          .reduce((total, row) => total + row.quantity, 0);
+
+        // Sisa stok = jumlah unit di venue dikurangi pemakaian pada jam itu.
+        // Stok tidak dikurangi permanen karena peralatan hanya disewa.
+        const remaining = equipment.stock - used;
+
+        // Tolak kalau sisa stok lebih sedikit dari jumlah yang diminta.
+        // remaining dibatasi minimum 0 supaya pesannya tidak negatif.
+        if (remaining < quantity) {
+          throw new EquipmentStockError(equipment.name, Math.max(remaining, 0));
         }
 
         // Simpan data equipment untuk dimasukkan ke booking.
@@ -494,8 +592,10 @@ const ALLOWED_TRANSITIONS: Record<string, string[]> = {
 
 export class InvalidStatusTransitionError extends Error {
   constructor() {
-    (super("Perubahan status tidak sesuai aturan"),
-      (this.name = "invalidStatusTransitionError"));
+    // Pesan ditujukan ke admin yang mengubah status.
+    super("Perubahan status tidak sesuai aturan");
+    // Nama error dipakai controller untuk memetakan ke HTTP 400.
+    this.name = "InvalidStatusTransitionError";
   }
 }
 
@@ -558,8 +658,9 @@ export async function getCourtAvailabilityRangeService(
   for (const date of dates) {
     try {
       const availability = await getAvailabilityService(courtId, date);
+      // Slot yang sudah lewat juga tidak dihitung sebagai tersedia.
       const availableSlots = availability.slots.filter(
-        (s) => !s.isBooked,
+        (s) => !s.isBooked && !s.isPast,
       ).length;
       results.push({ date, slots: availableSlots });
     } catch {

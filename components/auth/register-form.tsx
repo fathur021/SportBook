@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { ArrowRightIcon } from "lucide-react";
-import { authClient } from "@/lib/auth-client"; 
+import { authClient } from "@/lib/auth/auth-client";
 import { useRouter } from "next/navigation";
 import { AuthDivider, GoogleButton } from "@/components/auth/auth-social";
 import {

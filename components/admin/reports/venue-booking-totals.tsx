@@ -1,4 +1,4 @@
-import { formatRupiah } from "@/lib/format-rupiah";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 
 export type VenueBookingTotal = {
   venueName: string;

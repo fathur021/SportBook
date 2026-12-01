@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 
 export function getRequestSession(request: Request) {
   return auth.api.getSession({

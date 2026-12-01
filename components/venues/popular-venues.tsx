@@ -1,6 +1,6 @@
 import { VenueCard } from "./venue-card";
 import { Container } from "@/components/layout/container";
-import type { Venue } from "@/lib/listings";
+import type { Venue } from "@/lib/venue/listings";
 type PopularVenuesProps = {
   venues: Venue[];
 };

@@ -10,7 +10,9 @@ const DAY_MINUTES = 24 * 60; // Jumlah menit dalam satu hari, dipakai untuk hitu
 
 // Pola teks tanggal "YYYY-MM-DD" dan jam "HH:MM".
 const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/; // Pola tanggal, misalnya 2026-11-23.
-const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/; // Pola jam, misalnya 19:00 sampai 23:59.
+// Pola jam "HH:MM". Jam dan menit sengaja dibuat dua grup,
+// supaya timeToMinutes bisa membaca keduanya lewat match[1] dan match[2].
+const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 export type DateStyle =
   | "dayMonth" // Contoh hasil: "23 Nov".

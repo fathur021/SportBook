@@ -38,8 +38,8 @@ import {
   getBusinessDateKey,
   parseDateKey,
   toDateKey,
-} from "@/lib/datetime";
-import { formatRupiah } from "@/lib/format-rupiah";
+} from "@/lib/common/datetime";
+import { formatRupiah } from "@/lib/common/format-rupiah";
 import {
   useGetAdminVenuesQuery,
   useGetAdminBookingsQuery,
@@ -57,7 +57,7 @@ const OPERATING_HOURS = Array.from({ length: 16 }, (_, i) => {
   return { startHour, endHour, startStr, endStr, label };
 });
 
-// Nama hari, nama bulan, dan format tanggal memakai helper `@/lib/datetime`.
+// Nama hari, nama bulan, dan format tanggal memakai helper `@/lib/common/datetime`.
 
 export default function AdminSchedulePage() {
   const todayStr = useMemo(() => getBusinessDateKey(), []);

@@ -1,4 +1,4 @@
-import type { VenueStat } from "@/lib/venue-detail";
+import type { VenueStat } from "@/lib/venue/venue-detail";
 
 interface VenueAboutProps {
   name: string;

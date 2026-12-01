@@ -10,7 +10,7 @@ import {
   authCheckboxClass,
   authInputClass,
 } from "@/components/auth/auth-field";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 import { useRouter } from "next/navigation";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
