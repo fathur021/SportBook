@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
 // Semua opsi filter & search digabung di satu file.
 //
-// • sportFilterOptions, timeSlotOptions, dll → CourtFilter sidebar
-// • sportOptions, cityOptions, timeOptions   → CourtSearchForm dropdown
+// • sportFilterOptions, amenityOptions, dll → CourtFilter sidebar
+// • sportOptions, cityOptions               → CourtSearchForm dropdown
 // • MAX_PRICE, MIN_PRICE                     → Slider harga
 // ---------------------------------------------------------------------------
 
@@ -23,13 +23,6 @@ export const sportFilterOptions: FilterOption[] = [
   { slug: "tennis", label: "Tennis Court", count: 11 },
   { slug: "basketball", label: "Basketball 3x3 / Full", count: 8 },
   { slug: "volleyball", label: "Volleyball", count: 5 },
-];
-
-// Tidak pakai FilterOption karena strukturnya beda: ada "range" (jam), bukan "count"
-export const timeSlotOptions = [
-  { value: "morning", label: "Morning", range: "06:00 - 12:00" },
-  { value: "afternoon", label: "Afternoon", range: "12:00 - 17:00" },
-  { value: "evening", label: "Evening Prime", range: "17:00 - 23:00" },
 ];
 
 // Cuma daftar teks biasa (string[]), karena di UI tidak ada angka atau data tambahan
@@ -67,13 +60,9 @@ export const sportOptions = [
 ];
 
 export const cityOptions = [
-  { value: "south-jakarta", label: "South Jakarta, DKI" },
-  { value: "central-jakarta", label: "Central Jakarta, DKI" },
-  { value: "bandung", label: "Bandung, Jawa Barat" },
+  { value: "Jakarta Selatan", label: "Jakarta Selatan" },
+  { value: "Jakarta Pusat", label: "Jakarta Pusat" },
+  { value: "Jakarta Timur", label: "Jakarta Timur" },
+  { value: "Tangerang Selatan", label: "Tangerang Selatan" },
 ];
 
-export const timeOptions = [
-  { value: "morning", label: "Morning (06:00 - 11:00)" },
-  { value: "afternoon", label: "Afternoon (12:00 - 17:00)" },
-  { value: "evening", label: "Evening (18:00 - 23:00)" },
-];

@@ -13,6 +13,8 @@ const publicVenueSelect = {
   coverImage: true,
   facilities: true,
   isVerified: true,
+  ratingAvg:true,
+  reviewCount:true,
   courts: {
     where: { isActive: true },
     orderBy: { name: "asc" },
@@ -45,6 +47,8 @@ const createdVenueSelect = {
   isActive: true,
   isPopular:true,
   popularityRank:true,
+  ratingAvg:true,
+  reviewCount:true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.VenueSelect;

@@ -122,8 +122,8 @@ export function toVenueDetail(
     address: `${venue.address}, ${venue.city}`,
 
     // Belum ada di database, diisi sementara.
-    rating: 0,
-    reviewCount: 0,
+    rating: venue.ratingAvg,
+    reviewCount: venue.reviewCount,
     popularSlots: [],
 
     openingHoursToday: `Open Today: ${operatingHours}`,

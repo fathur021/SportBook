@@ -39,13 +39,14 @@ export function toVenueListing(venue: PublicVenue): VenueListing {
   return {
     slug: venue.slug,
     name: venue.name,
+    city: venue.city,
     address: `${venue.address}, ${venue.city}`,
 
     // Data ini belum ada di database, jadi diisi sementara.
     distanceKm: 0,
-    rating: 0,
-    reviewCount: 0,
-    nextAvailable: "Today, check schedule",
+    rating: venue.ratingAvg,
+    reviewCount: venue.reviewCount,
+    nextAvailable: "Cek jadwal",
 
     // Kalau coverImage kosong, pakai gambar cadangan agar tidak error.
     image: venue.coverImage ?? "/hero.webp",

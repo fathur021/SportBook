@@ -581,14 +581,6 @@ export type CourtUncheckedUpdateManyWithoutVenueNestedInput = {
   deleteMany?: Prisma.CourtScalarWhereInput | Prisma.CourtScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type CourtCreateNestedOneWithoutBookingsInput = {
   create?: Prisma.XOR<Prisma.CourtCreateWithoutBookingsInput, Prisma.CourtUncheckedCreateWithoutBookingsInput>
   connectOrCreate?: Prisma.CourtCreateOrConnectWithoutBookingsInput

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { CalendarDays, Clock, MapPin, Search, Trophy } from "lucide-react";
+import { CalendarDays, MapPin, Search, Trophy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cityOptions, sportOptions, timeOptions } from "@/lib/venue/filters";
+import { cityOptions, sportOptions } from "@/lib/venue/filters";
 
 type FieldProps = {
   id: string;
@@ -49,17 +49,18 @@ const triggerClass = "h-10 w-full border-0 bg-slate-50 text-sm shadow-none";
 export function CourtSearchForm() {
   const router = useRouter();
 
-  const [sport, setSport] = useState("padel");
-  const [city, setCity] = useState("south-jakarta");
+  const [sport, setSport] = useState("");
+  const [city, setCity] = useState("");
   const [date, setDate] = useState<Date | undefined>();
-  const [time, setTime] = useState("evening");
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const params = new URLSearchParams({ sport, city, time });
+    const params = new URLSearchParams();
+    if (sport) params.set("sport", sport);
+    if (city) params.set("city", city);
     if (date) params.set("date", format(date, "yyyy-MM-dd"));
     router.push(`/explore?${params.toString()}`);
   }
@@ -72,9 +73,10 @@ export function CourtSearchForm() {
       <Field id="sport" label="Sport Discipline" icon={Trophy}>
         <Select value={sport} onValueChange={(v) => setSport(v ?? "")}>
           <SelectTrigger id="sport" className={triggerClass}>
-            <SelectValue />
+            <SelectValue placeholder="Semua olahraga" />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value="">Semua olahraga</SelectItem>
             {sportOptions.map((o) => (
               <SelectItem key={o.value} value={o.value}>
                 {o.label}
@@ -87,9 +89,10 @@ export function CourtSearchForm() {
       <Field id="city" label="City / District" icon={MapPin}>
         <Select value={city} onValueChange={(v) => setCity(v ?? "")}>
           <SelectTrigger id="city" className={triggerClass}>
-            <SelectValue />
+            <SelectValue placeholder="Semua kota" />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value="">Semua kota</SelectItem>
             {cityOptions.map((o) => (
               <SelectItem key={o.value} value={o.value}>
                 {o.label}
@@ -124,21 +127,6 @@ export function CourtSearchForm() {
             />
           </PopoverContent>
         </Popover>
-      </Field>
-
-      <Field id="time" label="Preferred Time" icon={Clock}>
-        <Select value={time} onValueChange={(v) => setTime(v ?? "")}>
-          <SelectTrigger id="time" className={triggerClass}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {timeOptions.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </Field>
 
       <Button type="submit" className="h-10 bg-emerald-700 hover:bg-emerald-800">

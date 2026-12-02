@@ -16,7 +16,6 @@ import {
   MAX_PRICE,
   MIN_PRICE,
   sportFilterOptions,
-  timeSlotOptions,
 } from "@/lib/venue/filters";
 import { formatRupiah } from "@/lib/common/format-rupiah";
 import { cn } from "@/lib/common/utils";
@@ -38,8 +37,7 @@ export function CourtFilter({ resultCount }: CourtFilterProps) {
 
   const [instant, setInstant] = useState(params.get("instant") === "1");
   const [sports, setSports] = useState<string[]>(parseList(params.get("sport")));
-  const [date, setDate] = useState(params.get("date") ?? "today");
-  const [times, setTimes] = useState<string[]>(parseList(params.get("time")));
+  const [date, setDate] = useState(params.get("date") ?? "");
   const [price, setPrice] = useState<number[]>([
     Number(params.get("min") ?? MIN_PRICE),
     Number(params.get("max") ?? MAX_PRICE),
@@ -72,7 +70,7 @@ export function CourtFilter({ resultCount }: CourtFilterProps) {
       list.includes(value) ? list.filter((x) => x !== value) : [...list, value],
     );
 
-  const isCustomDate = date !== "today" && date !== "tomorrow";
+  const isCustomDate = date !== "" && date !== "today" && date !== "tomorrow";
 
   const applyFilters = () => {
     const query = new URLSearchParams();
@@ -83,8 +81,7 @@ export function CourtFilter({ resultCount }: CourtFilterProps) {
 
     if (instant) query.set("instant", "1");
     if (sports.length) query.set("sport", sports.join(","));
-    query.set("date", date);
-    if (times.length) query.set("time", times.join(","));
+    if (date) query.set("date", date);
     query.set("min", String(price[0]));
     query.set("max", String(price[1]));
     if (floors.length) query.set("floor", floors.join(","));
@@ -172,6 +169,18 @@ export function CourtFilter({ resultCount }: CourtFilterProps) {
         <div className="flex gap-2">
           <Button
             type="button"
+            variant={date === "" ? "default" : "outline"}
+            className={cn(
+              "h-9 text-xs",
+              date === "" && "bg-emerald-700 hover:bg-emerald-800",
+            )}
+            onClick={() => setDate("")}
+          >
+            Any
+          </Button>
+
+          <Button
+            type="button"
             variant={date === "today" ? "default" : "outline"}
             className={cn(
               "h-9 text-xs",
@@ -214,37 +223,8 @@ export function CourtFilter({ resultCount }: CourtFilterProps) {
             tabIndex={-1}
             aria-hidden
             value={isCustomDate ? date : ""}
-            onChange={(e) => e.target.value && setDate(e.target.value)}
+            onChange={(e) => setDate(e.target.value)}
           />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <h3 className="text-sm font-semibold">Preferred Time Slot</h3>
-        <div className="flex flex-col gap-2">
-          {timeSlotOptions.map((slot) => {
-            const isSelected = times.includes(slot.value);
-            return (
-              <label
-                key={slot.value}
-                className={cn(
-                  "flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-sm",
-                  isSelected && "border-emerald-600 bg-emerald-50",
-                )}
-              >
-                <span className="flex items-center gap-2">
-                  <Checkbox
-                    checked={isSelected}
-                    onCheckedChange={() => toggle(times, setTimes, slot.value)}
-                  />
-                  {slot.label}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {slot.range}
-                </span>
-              </label>
-            );
-          })}
         </div>
       </div>
 

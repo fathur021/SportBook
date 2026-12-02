@@ -5,7 +5,7 @@
 // berdasarkan kriteria query string yang diterima dari URL (searchParams).
 //
 // Alur kerja:
-// 1. Ekstraksi parameter URL (olahraga, tanggal, waktu, harga, lantai, fasilitas, instant).
+// 1. Ekstraksi parameter URL (olahraga, tanggal, kota, harga, lantai, fasilitas, instant).
 // 2. Normalisasi teks pencarian dan pencocokan kata kunci (synonyms/keywords).
 // 3. Evaluasi setiap venue: jika ada satu saja kriteria yang tidak cocok, venue diabaikan.
 // ---------------------------------------------------------------------------
@@ -80,6 +80,13 @@ const amenityKeywords: Record<string, string[]> = {
   canteen: ["cafe", "canteen", "hydration", "lounge", "kiosk", "bar", "beverage"],
 };
 
+// Pemetaan nilai city dari form ke nama kota yang mungkin ada di data.
+const cityKeywords: Record<string, string[]> = {
+  "south-jakarta": ["jakarta selatan", "south jakarta"],
+  "central-jakarta": ["jakarta pusat", "central jakarta"],
+  bandung: ["bandung"],
+};
+
 // ---------------------------------------------------------------------------
 // Helper Ekstraksi Informasi Venue
 // ---------------------------------------------------------------------------
@@ -99,21 +106,16 @@ const searchableKeywordText = (venue: VenueListing) =>
   [
     venue.name,
     venue.address,
+    venue.city,
     venue.slug,
     venue.sportTag,
     venue.specs.join(" "),
     venue.facilities.join(" "),
   ].join(" ");
 
-// Menentukan slot waktu (morning / afternoon / evening) berdasarkan jam ketersediaan terdekat
-// Contoh: "Today, 18:00" -> jam 18 -> "evening"
-const timeSlotFromNextAvailable = (venue: VenueListing) => {
-  const hour = Number(venue.nextAvailable.match(/\b(\d{1,2}):/)?.[1]);
-
-  if (Number.isNaN(hour)) return [];
-  if (hour < 12) return ["morning"];      // 00:00 - 11:59
-  if (hour < 17) return ["afternoon"];    // 12:00 - 16:59
-  return ["evening"];                     // 17:00 ke atas
+const hasAvailabilityOnSelectedDate = (venue: VenueListing) => {
+  if (typeof venue.hasAvailability === "boolean") return venue.hasAvailability;
+  return Boolean(venue.nextAvailable);
 };
 
 // ---------------------------------------------------------------------------
@@ -122,9 +124,9 @@ const timeSlotFromNextAvailable = (venue: VenueListing) => {
 export function filterVenues(venues: VenueListing[], sp: SearchParams) {
   // 1. Urai semua nilai dari searchParams URL
   const sports = list(sp.sport);
-  const times = list(sp.time);
   const floors = list(sp.floor);
   const amenities = list(sp.amenity);
+  const cities = list(sp.city);
   const date = one(sp.date);
   const min = Number(one(sp.min) ?? 0);
   const max = Number(one(sp.max) ?? Infinity);
@@ -141,34 +143,35 @@ export function filterVenues(venues: VenueListing[], sp: SearchParams) {
     }
 
     // Kriteria 1: Instant Book
-    // Jika filter instant aktif, venue harus memiliki slot 'nextAvailable' yang terdaftar
-    if (instant && !v.nextAvailable) return false;
+    // Venue harus masih punya minimal satu slot kosong pada tanggal terpilih.
+    if (instant && !hasAvailabilityOnSelectedDate(v)) return false;
 
     // Kriteria 2: Cabang Olahraga (OR: cocok jika memenuhi salah satu cabang terpilih)
     if (sports.length && !sports.some((sport) => includesAny(v.sportTag, sportKeywords[sport] ?? [sport]))) {
       return false;
     }
 
-    // Kriteria 3: Rentang Harga per Jam
+    // Kriteria 3: Kota / area
+    if (
+      cities.length &&
+      !cities.some((city) =>
+        includesAny(`${v.city} ${v.address}`, cityKeywords[city] ?? [city.replace(/-/g, " ")]),
+      )
+    ) {
+      return false;
+    }
+
+    // Kriteria 4: Rentang Harga per Jam
     // Harga sewa harus berada di antara nilai minimum dan maksimum
     if (v.pricePerHour < min || v.pricePerHour > max) return false;
 
-    // Kriteria 4: Tanggal Main (Today / Tomorrow)
-    // Mencocokkan awalan teks ketersediaan terdekat venue
-    if (date === "today" && !normalize(v.nextAvailable).startsWith("today")) {
-      return false;
-    }
-    if (date === "tomorrow" && !normalize(v.nextAvailable).startsWith("tomorrow")) {
-      return false;
-    }
+    // Kriteria 5: Tanggal Main
+    // "today"/"tomorrow"/yyyy-mm-dd dipakai oleh halaman explore untuk menghitung
+    // ketersediaan nyata, lalu disimpan di hasAvailability.
+    if (date && !hasAvailabilityOnSelectedDate(v)) return false;
 
-    // Kriteria 5: Jenis Lantai (OR: cocok jika salah satu jenis lantai ada di venueText)
+    // Kriteria 6: Jenis Lantai (OR: cocok jika salah satu jenis lantai ada di venueText)
     if (floors.length && !floors.some((floor) => includesAny(venueText, flooringKeywords[floor] ?? [floor]))) {
-      return false;
-    }
-
-    // Kriteria 6: Slot Waktu (OR: jam ketersediaan terdekat cocok dengan pilihan waktu)
-    if (times.length && !times.some((time) => timeSlotFromNextAvailable(v).includes(time))) {
       return false;
     }
 

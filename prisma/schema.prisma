@@ -8,26 +8,31 @@ datasource db {
 }
 
 model Venue {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  name        String
-  description String?
-  address     String
-  city        String
-  phone       String?
-  email       String?
-  timeZone    String   @default("Asia/Jakarta")
-  coverImage  String?
-  facilities  String[] @default([])
-  isVerified  Boolean  @default(false)
-  isActive    Boolean  @default(true)
-  isPopular   Boolean  @default(false)
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  description    String?
+  address        String
+  city           String
+  phone          String?
+  email          String?
+  timeZone       String   @default("Asia/Jakarta")
+  coverImage     String?
+  facilities     String[] @default([])
+  isVerified     Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  isPopular      Boolean  @default(false)
   popularityRank Int?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  ratingAvg  Float @default(0)
+  reviewCount Int   @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   courts    Court[]
   equipment Equipment[]
+  reviews   Review[]
 }
 
 model Court {
@@ -63,6 +68,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   bookings      Booking[]
+  reviews       Review[]
 
   @@unique([email])
   @@map("user")
@@ -152,8 +158,8 @@ model BookingEquipment {
 }
 
 model Booking {
-  id           String   @id @default(cuid())
-  orderCode    String   @unique
+  id           String @id @default(cuid())
+  orderCode    String @unique
   courtId      String
   userId       String
   playDate     String
@@ -173,11 +179,12 @@ model Booking {
   status    String   @default("PENDING")
   notes     String?
   createdAt DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  updatedAt DateTime @updatedAt
 
   payment Payment?
 
   equipments BookingEquipment[]
+  review     Review?
 
   court Court @relation(fields: [courtId], references: [id], onDelete: Cascade)
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -224,4 +231,22 @@ model Setting {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  venueId   String
+  userId    String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  venue   Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([venueId])
+  @@index([userId])
 }

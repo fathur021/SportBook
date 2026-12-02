@@ -96,3 +96,8 @@ export type Payment = Prisma.PaymentModel
  * 
  */
 export type Setting = Prisma.SettingModel
+/**
+ * Model Review
+ * 
+ */
+export type Review = Prisma.ReviewModel

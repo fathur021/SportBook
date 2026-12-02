@@ -27,8 +27,8 @@ export function toPopularVenues(venue: PopularVenueRow): Venue {
     location: `${venue.address}, ${venue.city}`,
     image: venue.coverImage ?? "/hero.webp",
     tag: sports.length > 0 ? sports.join(" • ") : "Sports",
-    rating: 0,
-    reviewCount: 0,
+    rating: venue.ratingAvg,
+    reviewCount: venue.reviewCount,
     facilities: venue.facilities.filter(
       (facility): facility is FacilityKey => allowedFacilities.has(facility),
     ),

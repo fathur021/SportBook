@@ -61,7 +61,8 @@ export const ModelName = {
   BookingEquipment: 'BookingEquipment',
   Booking: 'Booking',
   Payment: 'Payment',
-  Setting: 'Setting'
+  Setting: 'Setting',
+  Review: 'Review'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -96,6 +97,8 @@ export const VenueScalarFieldEnum = {
   isActive: 'isActive',
   isPopular: 'isPopular',
   popularityRank: 'popularityRank',
+  ratingAvg: 'ratingAvg',
+  reviewCount: 'reviewCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -264,6 +267,20 @@ export const SettingScalarFieldEnum = {
 } as const
 
 export type SettingScalarFieldEnum = (typeof SettingScalarFieldEnum)[keyof typeof SettingScalarFieldEnum]
+
+
+export const ReviewScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  venueId: 'venueId',
+  userId: 'userId',
+  rating: 'rating',
+  comment: 'comment',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
 
 
 export const SortOrder = {

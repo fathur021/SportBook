@@ -8,6 +8,7 @@
 export type VenueListing = {
   slug: string;
   name: string;
+  city: string;
   address: string;
   distanceKm: number;
   image: string;
@@ -19,6 +20,8 @@ export type VenueListing = {
   specs: string[];
   facilities: string[];
   nextAvailable: string; // "Today, 18:00 (Court 2)"
+  // Apakah venue masih punya minimal satu slot kosong pada tanggal aktif.
+  hasAvailability?: boolean;
   pricePerHour: number;
 };
 

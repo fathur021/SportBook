@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/layout/container";
 import {
   sportFilterOptions,
-  timeSlotOptions,
   cityOptions,
   flooringOptions,
   amenityOptions,
@@ -21,9 +20,6 @@ import { formatRupiah } from "@/lib/common/format-rupiah";
 
 const sportLabel = (slug: string) =>
   sportFilterOptions.find((s) => s.slug === slug)?.label ?? slug;
-
-const timeLabel = (value: string) =>
-  timeSlotOptions.find((t) => t.value === value)?.label ?? value;
 
 const cityLabel = (value: string) =>
   cityOptions.find((c) => c.value === value)?.label ?? value;
@@ -103,18 +99,7 @@ function buildChips(params: URLSearchParams): ActiveChip[] {
     });
   }
 
-  // 5. Filter Waktu Main (bisa banyak pilihan: "?time=morning,evening")
-  const times = params.get("time")?.split(",").filter(Boolean) ?? []; // Pecah teks jadi array waktu
-  for (const t of times) { // Iterasi setiap slot waktu
-    chips.push({
-      key: `time-${t}`,    // Key unik per slot waktu
-      label: timeLabel(t), // Ubah value jadi label rentang jam (misal: "Morning (06:00 - 12:00)")
-      paramKey: "time",    // Nama query param di URL
-      paramValue: t,       // Nilai waktu spesifik yang akan dihapus
-    });
-  }
-
-  // 6. Filter Rentang Harga
+  // 5. Filter Rentang Harga
   const min = params.get("min"); // Ambil batas harga minimum dari URL
   const max = params.get("max"); // Ambil batas harga maksimum dari URL
   if (min || max) { // Tampilkan jika salah satu atau keduanya diatur

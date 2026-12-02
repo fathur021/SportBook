@@ -13,8 +13,7 @@ import { ContactDetailsCard } from "@/components/checkout/contact-details-card";
 import { PaymentMethodCard } from "@/components/checkout/payment-method-card";
 import { auth } from "@/lib/auth/auth";
 import { getBookingReceiptService } from "@/modules/bookings/booking.service";
-
-const HOLD_MS = 10 * 60 * 1000; // 10 menit
+import { getSettingsService } from "@/modules/settings/settings.service";
 
 const firstParam = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : "";
@@ -43,6 +42,9 @@ export default async function CheckoutPage({
   );
   if (!booking) notFound();
 
+  const settings = await getSettingsService();
+  const holdMs = (settings.paymentWindowMinutes ?? 10) * 60 * 1000;
+
   const venue = booking.court.venue;
 
   const equipmentList: SelectedEquipment[] = booking.equipments.map((item) => ({
@@ -56,7 +58,7 @@ export default async function CheckoutPage({
     booking.court.isIndoor ? "Indoor" : "Outdoor",
   ].filter((spec): spec is string => Boolean(spec));
 
-  const expiresAt = new Date(booking.createdAt).getTime() + HOLD_MS;
+  const expiresAt = new Date(booking.createdAt).getTime() + holdMs;
 
   const contactUser = {
     id: session.user.id,
@@ -86,7 +88,7 @@ export default async function CheckoutPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Kolom Kiri: Reservation Timer & Form Identitas/Pembayaran */}
           <div className="lg:col-span-7 flex flex-col gap-6">
-            <ReservationTimer expiresAt={expiresAt} totalMs={HOLD_MS} />
+            <ReservationTimer expiresAt={expiresAt} totalMs={holdMs} />
 
             <ContactDetailsCard user={contactUser} />
 

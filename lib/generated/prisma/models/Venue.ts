@@ -28,10 +28,14 @@ export type AggregateVenue = {
 
 export type VenueAvgAggregateOutputType = {
   popularityRank: number | null
+  ratingAvg: number | null
+  reviewCount: number | null
 }
 
 export type VenueSumAggregateOutputType = {
   popularityRank: number | null
+  ratingAvg: number | null
+  reviewCount: number | null
 }
 
 export type VenueMinAggregateOutputType = {
@@ -49,6 +53,8 @@ export type VenueMinAggregateOutputType = {
   isActive: boolean | null
   isPopular: boolean | null
   popularityRank: number | null
+  ratingAvg: number | null
+  reviewCount: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +74,8 @@ export type VenueMaxAggregateOutputType = {
   isActive: boolean | null
   isPopular: boolean | null
   popularityRank: number | null
+  ratingAvg: number | null
+  reviewCount: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -88,6 +96,8 @@ export type VenueCountAggregateOutputType = {
   isActive: number
   isPopular: number
   popularityRank: number
+  ratingAvg: number
+  reviewCount: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,10 +106,14 @@ export type VenueCountAggregateOutputType = {
 
 export type VenueAvgAggregateInputType = {
   popularityRank?: true
+  ratingAvg?: true
+  reviewCount?: true
 }
 
 export type VenueSumAggregateInputType = {
   popularityRank?: true
+  ratingAvg?: true
+  reviewCount?: true
 }
 
 export type VenueMinAggregateInputType = {
@@ -117,6 +131,8 @@ export type VenueMinAggregateInputType = {
   isActive?: true
   isPopular?: true
   popularityRank?: true
+  ratingAvg?: true
+  reviewCount?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -136,6 +152,8 @@ export type VenueMaxAggregateInputType = {
   isActive?: true
   isPopular?: true
   popularityRank?: true
+  ratingAvg?: true
+  reviewCount?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -156,6 +174,8 @@ export type VenueCountAggregateInputType = {
   isActive?: true
   isPopular?: true
   popularityRank?: true
+  ratingAvg?: true
+  reviewCount?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -263,6 +283,8 @@ export type VenueGroupByOutputType = {
   isActive: boolean
   isPopular: boolean
   popularityRank: number | null
+  ratingAvg: number
+  reviewCount: number
   createdAt: Date
   updatedAt: Date
   _count: VenueCountAggregateOutputType | null
@@ -306,10 +328,13 @@ export type VenueWhereInput = {
   isActive?: Prisma.BoolFilter<"Venue"> | boolean
   isPopular?: Prisma.BoolFilter<"Venue"> | boolean
   popularityRank?: Prisma.IntNullableFilter<"Venue"> | number | null
+  ratingAvg?: Prisma.FloatFilter<"Venue"> | number
+  reviewCount?: Prisma.IntFilter<"Venue"> | number
   createdAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   courts?: Prisma.CourtListRelationFilter
   equipment?: Prisma.EquipmentListRelationFilter
+  reviews?: Prisma.ReviewListRelationFilter
 }
 
 export type VenueOrderByWithRelationInput = {
@@ -328,10 +353,13 @@ export type VenueOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   popularityRank?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingAvg?: Prisma.SortOrder
+  reviewCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   courts?: Prisma.CourtOrderByRelationAggregateInput
   equipment?: Prisma.EquipmentOrderByRelationAggregateInput
+  reviews?: Prisma.ReviewOrderByRelationAggregateInput
 }
 
 export type VenueWhereUniqueInput = Prisma.AtLeast<{
@@ -353,10 +381,13 @@ export type VenueWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"Venue"> | boolean
   isPopular?: Prisma.BoolFilter<"Venue"> | boolean
   popularityRank?: Prisma.IntNullableFilter<"Venue"> | number | null
+  ratingAvg?: Prisma.FloatFilter<"Venue"> | number
+  reviewCount?: Prisma.IntFilter<"Venue"> | number
   createdAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   courts?: Prisma.CourtListRelationFilter
   equipment?: Prisma.EquipmentListRelationFilter
+  reviews?: Prisma.ReviewListRelationFilter
 }, "id" | "slug">
 
 export type VenueOrderByWithAggregationInput = {
@@ -375,6 +406,8 @@ export type VenueOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   popularityRank?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingAvg?: Prisma.SortOrder
+  reviewCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.VenueCountOrderByAggregateInput
@@ -403,6 +436,8 @@ export type VenueScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"Venue"> | boolean
   isPopular?: Prisma.BoolWithAggregatesFilter<"Venue"> | boolean
   popularityRank?: Prisma.IntNullableWithAggregatesFilter<"Venue"> | number | null
+  ratingAvg?: Prisma.FloatWithAggregatesFilter<"Venue"> | number
+  reviewCount?: Prisma.IntWithAggregatesFilter<"Venue"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Venue"> | Date | string
 }
@@ -423,10 +458,13 @@ export type VenueCreateInput = {
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   courts?: Prisma.CourtCreateNestedManyWithoutVenueInput
   equipment?: Prisma.EquipmentCreateNestedManyWithoutVenueInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutVenueInput
 }
 
 export type VenueUncheckedCreateInput = {
@@ -445,10 +483,13 @@ export type VenueUncheckedCreateInput = {
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   courts?: Prisma.CourtUncheckedCreateNestedManyWithoutVenueInput
   equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutVenueInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutVenueInput
 }
 
 export type VenueUpdateInput = {
@@ -467,10 +508,13 @@ export type VenueUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courts?: Prisma.CourtUpdateManyWithoutVenueNestedInput
   equipment?: Prisma.EquipmentUpdateManyWithoutVenueNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueUncheckedUpdateInput = {
@@ -489,10 +533,13 @@ export type VenueUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courts?: Prisma.CourtUncheckedUpdateManyWithoutVenueNestedInput
   equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutVenueNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueCreateManyInput = {
@@ -511,6 +558,8 @@ export type VenueCreateManyInput = {
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -531,6 +580,8 @@ export type VenueUpdateManyMutationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -551,6 +602,8 @@ export type VenueUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -579,12 +632,16 @@ export type VenueCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   popularityRank?: Prisma.SortOrder
+  ratingAvg?: Prisma.SortOrder
+  reviewCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type VenueAvgOrderByAggregateInput = {
   popularityRank?: Prisma.SortOrder
+  ratingAvg?: Prisma.SortOrder
+  reviewCount?: Prisma.SortOrder
 }
 
 export type VenueMaxOrderByAggregateInput = {
@@ -602,6 +659,8 @@ export type VenueMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   popularityRank?: Prisma.SortOrder
+  ratingAvg?: Prisma.SortOrder
+  reviewCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -621,12 +680,16 @@ export type VenueMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isPopular?: Prisma.SortOrder
   popularityRank?: Prisma.SortOrder
+  ratingAvg?: Prisma.SortOrder
+  reviewCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type VenueSumOrderByAggregateInput = {
   popularityRank?: Prisma.SortOrder
+  ratingAvg?: Prisma.SortOrder
+  reviewCount?: Prisma.SortOrder
 }
 
 export type VenueScalarRelationFilter = {
@@ -657,6 +720,22 @@ export type BoolFieldUpdateOperationsInput = {
 
 export type NullableIntFieldUpdateOperationsInput = {
   set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type FloatFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
   increment?: number
   decrement?: number
   multiply?: number
@@ -695,6 +774,20 @@ export type VenueUpdateOneRequiredWithoutEquipmentNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.VenueUpdateToOneWithWhereWithoutEquipmentInput, Prisma.VenueUpdateWithoutEquipmentInput>, Prisma.VenueUncheckedUpdateWithoutEquipmentInput>
 }
 
+export type VenueCreateNestedOneWithoutReviewsInput = {
+  create?: Prisma.XOR<Prisma.VenueCreateWithoutReviewsInput, Prisma.VenueUncheckedCreateWithoutReviewsInput>
+  connectOrCreate?: Prisma.VenueCreateOrConnectWithoutReviewsInput
+  connect?: Prisma.VenueWhereUniqueInput
+}
+
+export type VenueUpdateOneRequiredWithoutReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.VenueCreateWithoutReviewsInput, Prisma.VenueUncheckedCreateWithoutReviewsInput>
+  connectOrCreate?: Prisma.VenueCreateOrConnectWithoutReviewsInput
+  upsert?: Prisma.VenueUpsertWithoutReviewsInput
+  connect?: Prisma.VenueWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VenueUpdateToOneWithWhereWithoutReviewsInput, Prisma.VenueUpdateWithoutReviewsInput>, Prisma.VenueUncheckedUpdateWithoutReviewsInput>
+}
+
 export type VenueCreateWithoutCourtsInput = {
   id?: string
   slug: string
@@ -711,9 +804,12 @@ export type VenueCreateWithoutCourtsInput = {
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentCreateNestedManyWithoutVenueInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutVenueInput
 }
 
 export type VenueUncheckedCreateWithoutCourtsInput = {
@@ -732,9 +828,12 @@ export type VenueUncheckedCreateWithoutCourtsInput = {
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutVenueInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutVenueInput
 }
 
 export type VenueCreateOrConnectWithoutCourtsInput = {
@@ -769,9 +868,12 @@ export type VenueUpdateWithoutCourtsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentUpdateManyWithoutVenueNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueUncheckedUpdateWithoutCourtsInput = {
@@ -790,9 +892,12 @@ export type VenueUncheckedUpdateWithoutCourtsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutVenueNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueCreateWithoutEquipmentInput = {
@@ -811,9 +916,12 @@ export type VenueCreateWithoutEquipmentInput = {
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   courts?: Prisma.CourtCreateNestedManyWithoutVenueInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutVenueInput
 }
 
 export type VenueUncheckedCreateWithoutEquipmentInput = {
@@ -832,9 +940,12 @@ export type VenueUncheckedCreateWithoutEquipmentInput = {
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   courts?: Prisma.CourtUncheckedCreateNestedManyWithoutVenueInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutVenueInput
 }
 
 export type VenueCreateOrConnectWithoutEquipmentInput = {
@@ -869,9 +980,12 @@ export type VenueUpdateWithoutEquipmentInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courts?: Prisma.CourtUpdateManyWithoutVenueNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueUncheckedUpdateWithoutEquipmentInput = {
@@ -890,9 +1004,124 @@ export type VenueUncheckedUpdateWithoutEquipmentInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
   popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courts?: Prisma.CourtUncheckedUpdateManyWithoutVenueNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutVenueNestedInput
+}
+
+export type VenueCreateWithoutReviewsInput = {
+  id?: string
+  slug: string
+  name: string
+  description?: string | null
+  address: string
+  city: string
+  phone?: string | null
+  email?: string | null
+  timeZone?: string
+  coverImage?: string | null
+  facilities?: Prisma.VenueCreatefacilitiesInput | string[]
+  isVerified?: boolean
+  isActive?: boolean
+  isPopular?: boolean
+  popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  courts?: Prisma.CourtCreateNestedManyWithoutVenueInput
+  equipment?: Prisma.EquipmentCreateNestedManyWithoutVenueInput
+}
+
+export type VenueUncheckedCreateWithoutReviewsInput = {
+  id?: string
+  slug: string
+  name: string
+  description?: string | null
+  address: string
+  city: string
+  phone?: string | null
+  email?: string | null
+  timeZone?: string
+  coverImage?: string | null
+  facilities?: Prisma.VenueCreatefacilitiesInput | string[]
+  isVerified?: boolean
+  isActive?: boolean
+  isPopular?: boolean
+  popularityRank?: number | null
+  ratingAvg?: number
+  reviewCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  courts?: Prisma.CourtUncheckedCreateNestedManyWithoutVenueInput
+  equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutVenueInput
+}
+
+export type VenueCreateOrConnectWithoutReviewsInput = {
+  where: Prisma.VenueWhereUniqueInput
+  create: Prisma.XOR<Prisma.VenueCreateWithoutReviewsInput, Prisma.VenueUncheckedCreateWithoutReviewsInput>
+}
+
+export type VenueUpsertWithoutReviewsInput = {
+  update: Prisma.XOR<Prisma.VenueUpdateWithoutReviewsInput, Prisma.VenueUncheckedUpdateWithoutReviewsInput>
+  create: Prisma.XOR<Prisma.VenueCreateWithoutReviewsInput, Prisma.VenueUncheckedCreateWithoutReviewsInput>
+  where?: Prisma.VenueWhereInput
+}
+
+export type VenueUpdateToOneWithWhereWithoutReviewsInput = {
+  where?: Prisma.VenueWhereInput
+  data: Prisma.XOR<Prisma.VenueUpdateWithoutReviewsInput, Prisma.VenueUncheckedUpdateWithoutReviewsInput>
+}
+
+export type VenueUpdateWithoutReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facilities?: Prisma.VenueUpdatefacilitiesInput | string[]
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courts?: Prisma.CourtUpdateManyWithoutVenueNestedInput
+  equipment?: Prisma.EquipmentUpdateManyWithoutVenueNestedInput
+}
+
+export type VenueUncheckedUpdateWithoutReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facilities?: Prisma.VenueUpdatefacilitiesInput | string[]
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  popularityRank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courts?: Prisma.CourtUncheckedUpdateManyWithoutVenueNestedInput
+  equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutVenueNestedInput
 }
 
 
@@ -903,11 +1132,13 @@ export type VenueUncheckedUpdateWithoutEquipmentInput = {
 export type VenueCountOutputType = {
   courts: number
   equipment: number
+  reviews: number
 }
 
 export type VenueCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   courts?: boolean | VenueCountOutputTypeCountCourtsArgs
   equipment?: boolean | VenueCountOutputTypeCountEquipmentArgs
+  reviews?: boolean | VenueCountOutputTypeCountReviewsArgs
 }
 
 /**
@@ -934,6 +1165,13 @@ export type VenueCountOutputTypeCountEquipmentArgs<ExtArgs extends runtime.Types
   where?: Prisma.EquipmentWhereInput
 }
 
+/**
+ * VenueCountOutputType without action
+ */
+export type VenueCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewWhereInput
+}
+
 
 export type VenueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -951,10 +1189,13 @@ export type VenueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: boolean
+  ratingAvg?: boolean
+  reviewCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   courts?: boolean | Prisma.Venue$courtsArgs<ExtArgs>
   equipment?: boolean | Prisma.Venue$equipmentArgs<ExtArgs>
+  reviews?: boolean | Prisma.Venue$reviewsArgs<ExtArgs>
   _count?: boolean | Prisma.VenueCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["venue"]>
 
@@ -974,6 +1215,8 @@ export type VenueSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: boolean
+  ratingAvg?: boolean
+  reviewCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["venue"]>
@@ -994,6 +1237,8 @@ export type VenueSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: boolean
+  ratingAvg?: boolean
+  reviewCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["venue"]>
@@ -1014,14 +1259,17 @@ export type VenueSelectScalar = {
   isActive?: boolean
   isPopular?: boolean
   popularityRank?: boolean
+  ratingAvg?: boolean
+  reviewCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type VenueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "description" | "address" | "city" | "phone" | "email" | "timeZone" | "coverImage" | "facilities" | "isVerified" | "isActive" | "isPopular" | "popularityRank" | "createdAt" | "updatedAt", ExtArgs["result"]["venue"]>
+export type VenueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "description" | "address" | "city" | "phone" | "email" | "timeZone" | "coverImage" | "facilities" | "isVerified" | "isActive" | "isPopular" | "popularityRank" | "ratingAvg" | "reviewCount" | "createdAt" | "updatedAt", ExtArgs["result"]["venue"]>
 export type VenueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   courts?: boolean | Prisma.Venue$courtsArgs<ExtArgs>
   equipment?: boolean | Prisma.Venue$equipmentArgs<ExtArgs>
+  reviews?: boolean | Prisma.Venue$reviewsArgs<ExtArgs>
   _count?: boolean | Prisma.VenueCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type VenueIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1032,6 +1280,7 @@ export type $VenuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     courts: Prisma.$CourtPayload<ExtArgs>[]
     equipment: Prisma.$EquipmentPayload<ExtArgs>[]
+    reviews: Prisma.$ReviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1049,6 +1298,8 @@ export type $VenuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     isActive: boolean
     isPopular: boolean
     popularityRank: number | null
+    ratingAvg: number
+    reviewCount: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["venue"]>
@@ -1447,6 +1698,7 @@ export interface Prisma__VenueClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   courts<T extends Prisma.Venue$courtsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$courtsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourtPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   equipment<T extends Prisma.Venue$equipmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$equipmentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EquipmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviews<T extends Prisma.Venue$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1491,6 +1743,8 @@ export interface VenueFieldRefs {
   readonly isActive: Prisma.FieldRef<"Venue", 'Boolean'>
   readonly isPopular: Prisma.FieldRef<"Venue", 'Boolean'>
   readonly popularityRank: Prisma.FieldRef<"Venue", 'Int'>
+  readonly ratingAvg: Prisma.FieldRef<"Venue", 'Float'>
+  readonly reviewCount: Prisma.FieldRef<"Venue", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Venue", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Venue", 'DateTime'>
 }
@@ -1931,6 +2185,30 @@ export type Venue$equipmentArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.EquipmentScalarFieldEnum | Prisma.EquipmentScalarFieldEnum[]
+}
+
+/**
+ * Venue.reviews
+ */
+export type Venue$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Review
+   */
+  select?: Prisma.ReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Review
+   */
+  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewInclude<ExtArgs> | null
+  where?: Prisma.ReviewWhereInput
+  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
 }
 
 /**
