@@ -23,7 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { VenueRowActions } from "@/components/admin/Venue-row-actions";
 import {
   AdminStatCards,
@@ -159,6 +159,7 @@ export function VenueTable() {
                 const activeCourts =
                   venue.courts?.filter((court) => court.isActive) ?? [];
                 const primaryCourt = activeCourts[0] ?? null;
+                const ratingAvg = venue.ratingAvg ?? 0;
 
                 return (
                   <TableRow
@@ -223,8 +224,12 @@ export function VenueTable() {
                     <TableCell>
                       <div className="flex items-center gap-1 text-sm font-medium text-slate-700">
                         <Star className="size-4 fill-amber-400 text-amber-400" />
-                        <span>-</span>
-                        <span className="text-xs text-slate-400">(-)</span>
+                        <span>
+                          {ratingAvg > 0 ? ratingAvg.toFixed(1) : "-"}
+                        </span>
+                        <span className="text-xs text-slate-400">
+                          ({venue.reviewCount ?? 0})
+                        </span>
                       </div>
                     </TableCell>
 

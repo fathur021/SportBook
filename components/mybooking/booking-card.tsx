@@ -2,8 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/common/format-rupiah";
-import { Calendar, Clock, QrCode, RotateCw } from "lucide-react";
+import { Calendar, Clock, QrCode, RotateCw, Star } from "lucide-react";
 import {
   getBookingBadge,
   type BookingBadgeTone,
@@ -12,6 +13,8 @@ import {
 
 interface BookingCardProps {
   booking: MyBookingItem;
+  onReview: (booking: MyBookingItem) => void;
+  reviewedIds: Set<string>;
 }
 
 // Warna badge mengikuti status pembayaran.
@@ -22,9 +25,10 @@ const badgeToneClass: Record<BookingBadgeTone, string> = {
   slate: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
-export function BookingCard({ booking }: BookingCardProps) {
+export function BookingCard({ booking, onReview, reviewedIds }: BookingCardProps) {
   const isUpcoming = booking.status === "upcoming";
   const badge = getBookingBadge(booking);
+  const isReviewed = reviewedIds.has(booking.id);
 
   return (
     <Card className="p-5 rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-5">
@@ -86,7 +90,7 @@ export function BookingCard({ booking }: BookingCardProps) {
           </p>
         </div>
 
-        <div>
+        <div className="flex flex-col items-start gap-2 md:items-end">
           {isUpcoming ? (
             <Link
               href={`/checkout/success?order_id=${booking.orderId}`}
@@ -96,13 +100,34 @@ export function BookingCard({ booking }: BookingCardProps) {
               <span>View Pass</span>
             </Link>
           ) : (
-            <Link
-              href={`/venues/${booking.venueSlug}`}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition"
-            >
-              <RotateCw className="h-3.5 w-3.5" />
-              <span>Book Again</span>
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              {booking.status === "completed" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={() => onReview(booking)}
+                  className="gap-1.5"
+                >
+                  <Star
+                    className={
+                      isReviewed
+                        ? "h-3.5 w-3.5 fill-amber-400 text-amber-400"
+                        : "h-3.5 w-3.5 text-emerald-600"
+                    }
+                  />
+                  {isReviewed ? "Sudah Dinilai" : "Beri Rating"}
+                </Button>
+              ) : null}
+
+              <Link
+                href={`/venues/${booking.venueSlug}`}
+                className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+                <span>Book Again</span>
+              </Link>
+            </div>
           )}
         </div>
       </div>

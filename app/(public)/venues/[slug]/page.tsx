@@ -2,6 +2,7 @@
 import { notFound } from "next/navigation";
 import { getPublicVenueBySlug } from "@/modules/venues/venue.service";
 import { getSettingsService } from "@/modules/settings/settings.service";
+import { listVenueReviewsService } from "@/modules/reviews/review.service";
 import { toVenueDetail } from "@/lib/venue/venue-detail-mapper";
 
 // Mengimpor komponen-komponen UI penyusun halaman venue detail
@@ -13,6 +14,7 @@ import { VenueBookingWidget } from "@/components/venues/venue-booking-widget";
 // Mengimpor komponen Facilities & Amenities yang baru saja dibuat
 import { VenueAmenities } from "@/components/venues/venue-amenities";
 import { VenueOperatingHours } from "@/components/venues/venue-operating-hours";
+import { VenueReviews } from "@/components/venues/venue-reviews";
 import { AvailableCourt } from "@/components/courts/available-court";
 
 // Halaman utama detail venue (Server Component async karena membaca params dari URL)
@@ -22,8 +24,11 @@ const page = async (props: PageProps<"/venues/[slug]">) => {
   const data = await getPublicVenueBySlug(slug);
   if (!data) notFound();
 
-  // 2. Ambil pengaturan untuk jam operasional dan daftar durasi
-  const settings = await getSettingsService();
+  // 2. Ambil pengaturan dan ulasan venue secara paralel
+  const [settings, reviewResult] = await Promise.all([
+    getSettingsService(),
+    listVenueReviewsService(slug, 10),
+  ]);
 
   // 3. Ubah data database menjadi bentuk yang dipakai komponen tampilan
   const venue = toVenueDetail(data, settings);
@@ -62,6 +67,12 @@ const page = async (props: PageProps<"/venues/[slug]">) => {
             disciplines={venue.disciplines}
             basePricePerHour={venue.pricePerHour}
             images={venue.images}
+          />
+          <VenueReviews
+            venueName={venue.name}
+            rating={venue.rating}
+            reviewCount={venue.reviewCount}
+            reviews={reviewResult.reviews}
           />
         </div>
 

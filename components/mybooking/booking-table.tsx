@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/common/format-rupiah";
-import { QrCode, RotateCw } from "lucide-react";
+import { QrCode, RotateCw, Star } from "lucide-react";
 import {
   getBookingBadge,
   type BookingBadgeTone,
@@ -11,6 +12,8 @@ import {
 
 interface BookingTableProps {
   bookings: MyBookingItem[];
+  onReview: (booking: MyBookingItem) => void;
+  reviewedIds: Set<string>;
 }
 
 const badgeToneClass: Record<BookingBadgeTone, string> = {
@@ -20,7 +23,7 @@ const badgeToneClass: Record<BookingBadgeTone, string> = {
   slate: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
-export function BookingTable({ bookings }: BookingTableProps) {
+export function BookingTable({ bookings, onReview, reviewedIds }: BookingTableProps) {
   return (
     <Card className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs">
       <div className="overflow-x-auto">
@@ -40,6 +43,7 @@ export function BookingTable({ bookings }: BookingTableProps) {
             {bookings.map((booking) => {
               const isUpcoming = booking.status === "upcoming";
               const badge = getBookingBadge(booking);
+              const isReviewed = reviewedIds.has(booking.id);
 
               return (
                 <tr key={booking.id} className="hover:bg-slate-50/60 transition">
@@ -82,23 +86,46 @@ export function BookingTable({ bookings }: BookingTableProps) {
                   </td>
 
                   <td className="py-4 px-4 text-right">
-                    {isUpcoming ? (
-                      <Link
-                        href={`/checkout/success?order_id=${booking.orderId}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#03624c] hover:bg-[#02523f] px-3 py-1.5 text-xs font-bold text-white transition shadow-2xs"
-                      >
-                        <QrCode className="h-3.5 w-3.5" />
-                        <span>Pass</span>
-                      </Link>
-                    ) : (
-                      <Link
-                        href={`/venues/${booking.venueSlug}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition"
-                      >
-                        <RotateCw className="h-3.5 w-3.5" />
-                        <span>Rebook</span>
-                      </Link>
-                    )}
+                    <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                      {isUpcoming ? (
+                        <Link
+                          href={`/checkout/success?order_id=${booking.orderId}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#03624c] hover:bg-[#02523f] px-3 py-1.5 text-xs font-bold text-white transition shadow-2xs"
+                        >
+                          <QrCode className="h-3.5 w-3.5" />
+                          <span>Pass</span>
+                        </Link>
+                      ) : (
+                        <>
+                          {booking.status === "completed" ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              onClick={() => onReview(booking)}
+                              className="gap-1"
+                            >
+                              <Star
+                                className={
+                                  isReviewed
+                                    ? "h-3 w-3 fill-amber-400 text-amber-400"
+                                    : "h-3 w-3 text-emerald-600"
+                                }
+                              />
+                              {isReviewed ? "Rated" : "Rate"}
+                            </Button>
+                          ) : null}
+
+                          <Link
+                            href={`/venues/${booking.venueSlug}`}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition"
+                          >
+                            <RotateCw className="h-3.5 w-3.5" />
+                            <span>Rebook</span>
+                          </Link>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );
@@ -109,3 +136,5 @@ export function BookingTable({ bookings }: BookingTableProps) {
     </Card>
   );
 }
+
+

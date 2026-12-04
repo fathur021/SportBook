@@ -65,7 +65,37 @@ export interface AdminVenue {
   isActive?: boolean;
   isPopular?: boolean;
   popularityRank?: number | null;
+  ratingAvg?: number;
+  reviewCount?: number;
   courts: AdminCourt[];
+}
+
+// Satu ulasan yang tampil di halaman admin.
+export interface AdminReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  user: {
+    name: string;
+    email: string;
+  };
+  venue: {
+    name: string;
+    slug: string;
+    city: string;
+  };
+  booking: {
+    orderCode: string;
+  };
+}
+
+// Ringkasan ulasan untuk kartu statistik admin.
+export interface AdminReviewSummary {
+  reviews: AdminReview[];
+  total: number;
+  ratingAvg: number;
+  venueCount: number;
 }
 
 export interface CreateVenueBody {
@@ -230,12 +260,19 @@ const adminApi = createApi({
     "AdminUser",
     "AdminSettings",
     "AdminDashboard",
+    "AdminReview",
   ],
   endpoints: (build) => ({
     getAdminVenues: build.query<AdminVenue[], void>({
       query: () => "/api/admin/venues",
       transformResponse: (res: { data: AdminVenue[] }) => res.data,
       providesTags: ["AdminVenue"],
+    }),
+
+    getAdminReviews: build.query<AdminReviewSummary, void>({
+      query: () => "/api/admin/reviews",
+      transformResponse: (res: { data: AdminReviewSummary }) => res.data,
+      providesTags: ["AdminReview"],
     }),
 
     getPublicVenueDetail: build.query<AdminVenue, string>({
@@ -459,6 +496,7 @@ const adminApi = createApi({
 
 export const {
   useGetAdminVenuesQuery,
+  useGetAdminReviewsQuery,
   useGetPublicVenueDetailQuery,
   useCreateVenueMutation,
   useUpdateVenueMutation,
