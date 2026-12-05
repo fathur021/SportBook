@@ -22,7 +22,7 @@ import {
   useToggleVenueMutation,
   useDeleteVenueMutation,
 } from "@/lib/redux/admin-api";
-import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { ImageUploadField } from "@/components/admin/shared/image-upload-field";
 // Tipe data venue yang diterima dari tabel
 type VenueItem = {
   id: string;

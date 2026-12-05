@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 
-import { VenueFormDialog } from "@/components/admin/venue-form-dialog";
-import { VenueTable } from "@/components/admin/venue-table";
+import { VenueFormDialog } from "@/components/admin/venues/venue-form-dialog";
+import { VenueTable } from "@/components/admin/venues/venue-table";
 import { Button } from "@/components/ui/button";
 
 export default function AdminVenuePage() {

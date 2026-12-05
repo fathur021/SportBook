@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Building2, MessageSquare, Search, Star } from "lucide-react";
 
-import { ReviewTable } from "@/components/admin/review-table";
+import { ReviewTable } from "@/components/admin/reviews/review-table";
 import {
   Card,
   CardContent,

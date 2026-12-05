@@ -1,4 +1,4 @@
-import { EquipmentVenueList } from "@/components/admin/equipment-venue-list";
+import { EquipmentVenueList } from "@/components/admin/equipments/equipment-venue-list";
 import { countEquipmentsByVenueIdsService } from "@/modules/equipment/equipment.service";
 import { listAdminVenues } from "@/modules/venues/venue.service";
 

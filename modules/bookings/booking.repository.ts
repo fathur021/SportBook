@@ -264,6 +264,7 @@ export function findAllBookings(
       ...(filter.playDate ? {playDate:filter.playDate} : {})
     },
     orderBy: [
+      {createdAt:"desc"},
       {playDate:"desc"},
       {startTime:"asc"}
     ],

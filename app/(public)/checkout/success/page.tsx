@@ -14,6 +14,7 @@ import {
   Clock,
   MapPin,
   QrCode,
+  ArrowLeft,
   ArrowRight,
   Share2,
   Download,
@@ -69,6 +70,16 @@ export default async function BookingSuccessPage({
   const paymentStatus = booking.payment?.status ?? "PENDING";
   const paymentMethod = booking.payment?.method ?? "qris";
   const isPaid = paymentStatus === "PAID";
+  const canResumePayment =
+    !isPaid &&
+    booking.status === "PENDING" &&
+    paymentStatus === "PENDING";
+  const backHref = canResumePayment
+    ? `/checkout?bookingId=${encodeURIComponent(booking.id)}`
+    : "/mybooking";
+  const backLabel = canResumePayment
+    ? "Kembali ke Pembayaran"
+    : "Kembali ke Booking Saya";
   const totalPaid = booking.payment?.amount ?? booking.totalPrice;
 
   return (
@@ -255,6 +266,13 @@ export default async function BookingSuccessPage({
       </Card>
 
       <div className="mt-6 flex flex-col sm:flex-row items-center gap-3 w-full">
+        <Link
+          href={backHref}
+          className="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 py-3.5 px-4 text-center text-sm font-bold text-slate-700 transition"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>{backLabel}</span>
+        </Link>
         <Link
           href="/explore"
           className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 py-3.5 px-4 text-center text-sm font-bold text-white shadow-sm transition"

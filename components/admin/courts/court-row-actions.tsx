@@ -21,7 +21,7 @@ import {
   useToggleCourtMutation,
   useDeleteCourtMutation,
 } from "@/lib/redux/admin-api";
-import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { ImageUploadField } from "@/components/admin/shared/image-upload-field";
 
 type CourtItem = {
   id: string;

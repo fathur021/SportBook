@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { ArrowLeft, MapPin, Plus } from "lucide-react";
 import Link from "next/link";
-import { CourtTable } from "@/components/admin/court-table";
+import { CourtTable } from "@/components/admin/courts/court-table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import CourtFormDialog from "@/components/admin/court-form-dialog";
+import CourtFormDialog from "@/components/admin/courts/court-form-dialog";
 import { useGetAdminVenuesQuery, useGetVenueCourtsQuery } from "@/lib/redux/admin-api";
 
 export default function AdminVenueDetailPage() {

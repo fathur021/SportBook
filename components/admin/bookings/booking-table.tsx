@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { BookingRowActions } from "@/components/admin/booking-row-actions";
+import { BookingRowActions } from "@/components/admin/bookings/booking-row-actions";
 import type { AdminBooking } from "@/lib/redux/admin-api";
 import {
   CalendarDays,

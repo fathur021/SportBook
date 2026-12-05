@@ -1,27 +1,50 @@
 import { prisma } from "@/lib/common/prisma";
 import crypto from "crypto";
+import { z } from "zod";
+
+const midtransNotificationSchema = z.object({
+  order_id: z.string().min(1),
+  status_code: z.string().min(1),
+  gross_amount: z.string().min(1),
+  signature_key: z.string().min(1),
+  transaction_status: z.string().min(1),
+  fraud_status: z.string().optional(),
+  payment_type: z.string().optional(),
+});
+
+function safeEqualHex(a: string, b: string): boolean {
+  if (!/^[0-9a-f]+$/i.test(a) || !/^[0-9a-f]+$/i.test(b)) return false;
+  const aBuf = Buffer.from(a.toLowerCase(), "hex");
+  const bBuf = Buffer.from(b.toLowerCase(), "hex");
+  if (aBuf.length !== bBuf.length) return false;
+  return crypto.timingSafeEqual(aBuf, bBuf);
+}
 
 // Midtrans kirim POST ke URL ini setiap kali status pembayaran berubah
 export async function POST(request: Request): Promise<Response> {
   try {
-    // 1. Ambil body dari Midtrans
-    //    Midtrans mengirim JSON berisi info transaksi
-    const body = (await request.json()) as {
-      order_id: string;
-      status_code: string;
-      gross_amount: string;
-      signature_key: string;
-      transaction_status: string;
-      fraud_status?: string;
-      payment_type?: string;
-    };
+    // 1. Ambil dan validasi body dari Midtrans
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return Response.json({ error: "Body harus JSON" }, { status: 400 });
+    }
+
+    const parsed = midtransNotificationSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return Response.json({ error: "Payload tidak valid" }, { status: 400 });
+    }
+    const body = parsed.data;
 
     // 2. Verifikasi signature — pastikan request benar dari Midtrans
     //    Rumus: SHA512(order_id + status_code + gross_amount + signatureKey)
-    //    Midtrans memakai kunci tanda tangan notifikasi yang berbeda dari
-    //    server key untuk memanggil API. Kalau tidak diisi, pakai server key.
-    const signatureKey =
-      process.env.MIDTRANS_SIGNATURE_KEY ?? process.env.MIDTRANS_SERVER_KEY!;
+    const signatureKey = process.env.MIDTRANS_SIGNATURE_KEY;
+    if (!signatureKey) {
+      console.error("MIDTRANS_SIGNATURE_KEY belum diatur");
+      return Response.json({ error: "Server misconfigured" }, { status: 500 });
+    }
+
     const expectedSignature = crypto
       .createHash("sha512")
       .update(
@@ -29,7 +52,7 @@ export async function POST(request: Request): Promise<Response> {
       )
       .digest("hex");
 
-    if (body.signature_key !== expectedSignature) {
+    if (!safeEqualHex(body.signature_key, expectedSignature)) {
       console.error("Webhook signature tidak cocok!");
       return Response.json({ error: "Invalid signature" }, { status: 403 });
     }
@@ -38,6 +61,7 @@ export async function POST(request: Request): Promise<Response> {
     //    orderCode di DB = order_id yang kita kirim ke Midtrans waktu create snap
     const payment = await prisma.payment.findUnique({
       where: { orderCode: body.order_id },
+      include: { booking: { select: { id: true, status: true } } },
     });
 
     if (!payment) {
@@ -47,7 +71,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const grossAmount = Number(body.gross_amount);
-    if (Number.isNaN(grossAmount) || grossAmount !== payment.amount) {
+    if (!Number.isFinite(grossAmount) || grossAmount !== payment.amount) {
       console.error(
         "Nominal tidak cocok!",
         body.order_id,
@@ -59,79 +83,122 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: "Amount mismatch" }, { status: 400 });
     }
 
-    // 4. Kalau sudah PAID, jangan proses ulang
-    if (payment.status === "PAID") {
-      return Response.json({ message: "Already paid" });
-    }
-
     // 5. Tentukan status berdasarkan transaction_status dari Midtrans
     //    Referensi: https://docs.midtrans.com/docs/https-notification-webhooks
-    //
-    //    "capture"  → pembayaran kartu kredit berhasil (cek fraud_status)
-    //    "settlement" → pembayaran non-CC berhasil (QRIS, VA, e-wallet)
-    //    "pending"  → menunggu pembayaran
-    //    "deny"     → ditolak
-    //    "expire"   → kadaluarsa
-    //    "cancel"   → dibatalkan
     const txStatus = body.transaction_status;
+    const fraudStatus = body.fraud_status?.toLowerCase();
+    const hasAcceptedFraudStatus =
+      !fraudStatus || fraudStatus === "accept";
+    const isSuccess =
+      body.status_code === "200" &&
+      hasAcceptedFraudStatus &&
+      (txStatus === "settlement" ||
+        (txStatus === "capture" && fraudStatus === "accept"));
 
-    if (
-      txStatus === "settlement" ||
-      (txStatus === "capture" && body.fraud_status === "accept")
-    ) {
-    //  PEMBAYARAN BERHASIL → update Payment + Booking
-      await prisma.$transaction([
-        // Update Payment: status → PAID, catat waktu bayar & metode
-        prisma.payment.update({
-          where: { id: payment.id },
+    if (isSuccess) {
+      // Simpan status payment dan transisikan booking secara atomik.
+      // Booking final tidak diaktifkan lagi; payment tetap dicatat agar
+      // pembayaran terlambat dapat direkonsiliasi/refund oleh admin.
+      const result = await prisma.$transaction(async (tx) => {
+        await tx.payment.updateMany({
+          where: {
+            id: payment.id,
+            status: { in: ["PENDING", "EXPIRE", "CANCEL", "DENY"] },
+          },
           data: {
             status: "PAID",
             method: body.payment_type ?? null,
             paidAt: new Date(),
           },
-        }),
-        // Update Booking: status → CONFIRMED
-        prisma.booking.update({
-          where: { id: payment.bookingId },
-          data: { status: "CONFIRMED" },
-        }),
-      ]);
+        });
 
-      console.log(" Payment berhasil:", body.order_id);
+        const currentPayment = await tx.payment.findUnique({
+          where: { id: payment.id },
+          select: { status: true },
+        });
+
+        if (currentPayment?.status !== "PAID") {
+          return {
+            paymentRecorded: false,
+            bookingConfirmed: false,
+            bookingStatus: payment.booking.status,
+          };
+        }
+
+        // Retry webhook yang sudah tercatat PAID tetap boleh memperbaiki
+        // booking PENDING jika sebelumnya belum sempat berubah.
+        await tx.booking.updateMany({
+          where: { id: payment.bookingId, status: "PENDING" },
+          data: { status: "CONFIRMED" },
+        });
+
+        const currentBooking = await tx.booking.findUnique({
+          where: { id: payment.bookingId },
+          select: { status: true },
+        });
+
+        return {
+          paymentRecorded: true,
+          bookingConfirmed: currentBooking?.status === "CONFIRMED",
+          bookingStatus: currentBooking?.status ?? "NOT_FOUND",
+        };
+      });
+
+      if (!result.paymentRecorded) {
+        console.warn(
+          "Payment sukses diterima untuk status payment yang tidak dikenal:",
+          body.order_id,
+          payment.status,
+        );
+      }
+      if (!result.bookingConfirmed) {
+        console.error(
+          "Payment sukses, tetapi booking sudah tidak PENDING; perlu rekonsiliasi/refund:",
+          body.order_id,
+          result.bookingStatus,
+        );
+      }
+
+      return Response.json({ message: "OK" });
     } else if (
       txStatus === "expire" ||
       txStatus === "cancel" ||
       txStatus === "deny"
     ) {
-      //  PEMBAYARAN GAGAL/EXPIRED → update Payment + batalkan Booking
-      //  supaya slot lapangan langsung dilepas dan status di admin ikut benar.
-      await prisma.$transaction([
-        prisma.payment.update({
-          where: { id: payment.id },
-          data: {
-            status: txStatus.toUpperCase(), // "EXPIRE", "CANCEL", atau "DENY"
-          },
-        }),
-        prisma.booking.updateMany({
-          where: {
-            id: payment.bookingId,
-            status: { in: ["PENDING", "CONFIRMED"] },
-          },
-          data: { status: "CANCELLED" },
-        }),
-      ]);
+      // Notifikasi gagal hanya boleh mengubah payment yang masih PENDING,
+      // dan tidak boleh membatalkan booking yang sudah dikonfirmasi.
+      const result = await prisma.$transaction(async (tx) => {
+        const paymentUpdate = await tx.payment.updateMany({
+          where: { id: payment.id, status: "PENDING" },
+          data: { status: txStatus.toUpperCase() },
+        });
 
-      console.log(" Payment gagal/expired:", body.order_id, txStatus);
+        if (paymentUpdate.count === 0) {
+          return { paymentUpdated: false, bookingCancelled: false };
+        }
+
+        const bookingUpdate = await tx.booking.updateMany({
+          where: { id: payment.bookingId, status: "PENDING" },
+          data: { status: "CANCELLED" },
+        });
+
+        return {
+          paymentUpdated: true,
+          bookingCancelled: bookingUpdate.count === 1,
+        };
+      });
+
+      if (result.paymentUpdated) {
+        console.log("Payment gagal/expired:", body.order_id, txStatus);
+      }
     }
-    // Kalau "pending" → biarkan, tidak perlu update apa-apa
+    // Kalau "pending" / status lain → biarkan, tidak perlu update apa-apa
 
     // 6. WAJIB balas 200 OK ke Midtrans
-    //    Kalau tidak, Midtrans akan retry kirim notifikasi terus-terusan
     return Response.json({ message: "OK" });
   } catch (error) {
     console.error("Webhook error:", error);
-    // Tetap balas 200 supaya Midtrans tidak retry terus
-    // (error di sisi kita, bukan salah Midtrans)
+    // Balas 500 agar Midtrans bisa retry untuk error sementara.
     return Response.json({ error: "Internal error" }, { status: 500 });
   }
 }

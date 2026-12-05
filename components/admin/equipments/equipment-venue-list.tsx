@@ -33,8 +33,8 @@ import {
 import {
   AdminStatCards,
   type AdminStatItem,
-} from "@/components/admin/admin-stat-cards";
-import { SearchInput } from "@/components/admin/search-input";
+} from "@/components/admin/shared/admin-stat-cards";
+import { SearchInput } from "@/components/admin/shared/search-input";
 
 type VenueRow = {
   id: string;

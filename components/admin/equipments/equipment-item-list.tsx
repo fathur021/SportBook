@@ -25,12 +25,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatRupiah } from "@/lib/common/format-rupiah";
-import { EquipmentRowActions } from "@/components/admin/Equipment-row-actions";
+import { EquipmentRowActions } from "@/components/admin/equipments/equipment-row-actions";
 import {
   AdminStatCards,
   type AdminStatItem,
-} from "@/components/admin/admin-stat-cards";
-import { SearchInput } from "@/components/admin/search-input";
+} from "@/components/admin/shared/admin-stat-cards";
+import { SearchInput } from "@/components/admin/shared/search-input";
 
 type EquipmentRow = {
   id: string;

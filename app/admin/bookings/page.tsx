@@ -20,12 +20,12 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { BookingTable } from "@/components/admin/booking-table";
-import { SearchInput } from "@/components/admin/search-input";
+import { BookingTable } from "@/components/admin/bookings/booking-table";
+import { SearchInput } from "@/components/admin/shared/search-input";
 import {
   AdminStatCards,
   type AdminStatItem,
-} from "@/components/admin/admin-stat-cards";
+} from "@/components/admin/shared/admin-stat-cards";
 import {
   Select,
   SelectContent,

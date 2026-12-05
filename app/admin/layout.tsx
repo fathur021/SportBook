@@ -1,4 +1,4 @@
-import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { AdminSidebar } from "@/components/admin/layout/admin-sidebar";
 import { auth } from "@/lib/auth/auth";
 import { ReactNode } from "react";
 import { headers } from "next/headers";

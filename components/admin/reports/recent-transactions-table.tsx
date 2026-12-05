@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { SearchInput } from "@/components/admin/search-input";
+import { SearchInput } from "@/components/admin/shared/search-input";
 import {
   Table,
   TableBody,

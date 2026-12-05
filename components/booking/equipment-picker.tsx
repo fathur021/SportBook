@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { formatRupiah } from "@/lib/common/format-rupiah";
 import type { EquipmentItem } from "@/lib/equipment/equipment";
 import { cn } from "@/lib/common/utils";
-import { SearchInput } from "@/components/admin/search-input";
+import { SearchInput } from "@/components/admin/shared/search-input";
 
 type EquipmentPickerProps = {
   items: EquipmentItem[];

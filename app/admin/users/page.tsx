@@ -9,7 +9,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { UserTable } from "@/components/admin/user-table";
+import { UserTable } from "@/components/admin/users/user-table";
 import { Button } from "@/components/ui/button";
 import {
   Card,

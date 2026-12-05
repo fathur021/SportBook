@@ -24,12 +24,12 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { VenueRowActions } from "@/components/admin/Venue-row-actions";
+import { VenueRowActions } from "@/components/admin/venues/venue-row-actions";
 import {
   AdminStatCards,
   type AdminStatItem,
-} from "@/components/admin/admin-stat-cards";
-import { SearchInput } from "@/components/admin/search-input";
+} from "@/components/admin/shared/admin-stat-cards";
+import { SearchInput } from "@/components/admin/shared/search-input";
 import { useGetAdminVenuesQuery } from "@/lib/redux/admin-api";
 
 export function VenueTable() {

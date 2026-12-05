@@ -4,8 +4,8 @@ import { ArrowLeft, MapPin, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EquipmentFormDialog } from "@/components/admin/Eqipment-form-dialod";
-import { EquipmentItemList } from "@/components/admin/equipment-item-list";
+import { EquipmentFormDialog } from "@/components/admin/equipments/equipment-form-dialog";
+import { EquipmentItemList } from "@/components/admin/equipments/equipment-item-list";
 import { listEquipmentsByVenueSlugService } from "@/modules/equipment/equipment.service";
 import { listAdminVenues } from "@/modules/venues/venue.service";
 

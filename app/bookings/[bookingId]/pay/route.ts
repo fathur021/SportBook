@@ -56,6 +56,24 @@ export async function POST(
         { status: 409 },
       );
     }
+
+    // Retry: pakai ulang token yang sudah dibuat. Jangan membuat order baru,
+    // karena orderCode lama dipakai webhook sebagai kunci pencocokan.
+    if (existing?.status === "PENDING" && existing.snapToken) {
+      return Response.json(
+        { data: { paymentId: existing.id, token: existing.snapToken } },
+        { status: 200 },
+      );
+    }
+
+    if (!process.env.MIDTRANS_SERVER_KEY) {
+      console.error("MIDTRANS_SERVER_KEY belum diatur");
+      return Response.json(
+        { error: "Payment gateway belum dikonfigurasi" },
+        { status: 500 },
+      );
+    }
+
     //7 order midtrans
     const orderCode = `PAY-${booking.orderCode}-${Date.now()}`;
     //8 Minta token snap ke midtrans

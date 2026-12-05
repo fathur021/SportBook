@@ -15,7 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { SearchInput } from "@/components/admin/search-input";
+import { SearchInput } from "@/components/admin/shared/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
