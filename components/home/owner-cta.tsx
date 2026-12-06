@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, CircleCheck, Store } from "lucide-react";
+import { ArrowRight, CalendarDays, CircleCheck, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 
 const benefits = [
-  "Zero Setup Fees",
-  "Auto WhatsApp Reminders",
-  "Real-time Financial Payouts",
+  "Bandingkan venue olahraga",
+  "Lihat lapangan dan jadwal",
+  "Kelola booking dari akunmu",
 ];
 
 export function OwnerCta() {
@@ -18,18 +18,17 @@ export function OwnerCta() {
           {/* Kiri: teks */}
           <div className="flex max-w-2xl flex-col items-start gap-4">
             <span className="inline-flex items-center gap-1.5 rounded bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
-              <Store className="size-3.5" />
-              SportBook Venue Operating System
+              <Search className="size-3.5" />
+              Cari tempat untuk berolahraga
             </span>
 
             <div className="space-y-2">
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                Are you a sports venue owner?
+                Temukan lapangan yang cocok untukmu
               </h2>
               <p className="text-sm text-slate-300">
-                Digitize your courts, eliminate painful double bookings,
-                automate slot payments, and grow facility occupancy rates with
-                SportBook Manager.
+                Jelajahi venue, pilih lapangan dan waktu yang tersedia, lalu
+                lanjutkan booking langsung dari SportBook.
               </p>
             </div>
 
@@ -48,8 +47,8 @@ export function OwnerCta() {
             <Button
               nativeButton={false}
               render={
-                <Link href="/owner/register">
-                  List Your Venue
+                <Link href="/explore">
+                  Jelajahi Venue
                   <ArrowRight className="size-4" />
                 </Link>
               }
@@ -58,7 +57,12 @@ export function OwnerCta() {
             <Button
               nativeButton={false}
               variant="ghost"
-              render={<Link href="/owner/demo">Schedule Demo</Link>}
+              render={
+                <Link href="/mybooking">
+                  <CalendarDays className="size-4" />
+                  Booking Saya
+                </Link>
+              }
               className="w-full bg-white/10 text-white hover:bg-white/20 hover:text-white sm:w-auto"
             />
           </div>

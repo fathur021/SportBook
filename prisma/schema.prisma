@@ -69,6 +69,7 @@ model User {
   accounts      Account[]
   bookings      Booking[]
   reviews       Review[]
+  refundRequests RefundRequest[]
 
   @@unique([email])
   @@map("user")
@@ -181,6 +182,8 @@ model Booking {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  refundRequests RefundRequest[]
+
   payment Payment?
 
   equipments BookingEquipment[]
@@ -203,8 +206,11 @@ model Payment {
   snapUrl   String?
   bookingId String    @unique
   paidAt    DateTime?
+  refundRequests RefundRequest[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
@@ -249,4 +255,30 @@ model Review {
 
   @@index([venueId])
   @@index([userId])
+}
+
+model RefundRequest {
+  id                String   @id @default(cuid())
+  bookingId         String
+  paymentId         String
+  userId            String
+  reason            String
+  amount            Int
+  refundKey         String   @unique
+  status            String   @default("REQUESTED")
+  adminNote         String?
+  handledByAdminId  String?
+  requestedAt       DateTime @default(now())
+  processedAt       DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@index([paymentId])
+  @@index([userId])
+  @@index([status])
 }

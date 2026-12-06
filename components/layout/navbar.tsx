@@ -14,7 +14,7 @@ const links = [
   { title: "MyBooking", href: "/mybooking" },
 ];
 
-const rightLinks = [{ title: "List Your Venue", href: "/list-your-venue" }];
+const rightLinks = [{ title: "Cari Lapangan", href: "/explore" }];
 
 export function Navbar() {
   return (

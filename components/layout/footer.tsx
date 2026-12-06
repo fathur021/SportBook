@@ -70,10 +70,9 @@ const sportLinks = [
 ];
 
 const partnerLinks = [
-  { title: "Daftarkan Venue Anda", href: "/list-your-venue" },
-  { title: "SportBook OS", href: "/partner/sportbook-os" },
-  { title: "Panduan Mitra & Pricing", href: "/partner/guide" },
-  { title: "Mitra Komunitas & Turnamen", href: "/partner/community" },
+  { title: "Jelajahi Venue", href: "/explore" },
+  { title: "Booking Saya", href: "/mybooking" },
+  { title: "Masuk", href: "/login" },
 ];
 
 const companyLinks = [
@@ -209,7 +208,7 @@ export function Footer() {
           <FooterColumn title="Eksplorasi Olahraga" items={sportLinks} />
 
           <FooterColumn
-            title="Untuk Mitra & Pengelola Lapangan"
+            title="Booking & Akun"
             items={partnerLinks}
           />
 

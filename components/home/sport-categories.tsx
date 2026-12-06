@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   Activity,
   CircleDot,
@@ -53,36 +52,34 @@ export function SportCategories({ categories }: Props) {
             const Icon = sportIcons[c.slug] ?? Trophy;
 
             return (
-              <Link key={c.slug} href={`/courts?sport=${c.slug}`}>
-                <Card className="h-full gap-0 py-0 transition hover:-translate-y-0.5 hover:shadow-md">
-                  <CardContent className="flex flex-col gap-5 p-4">
-                    <div className="flex items-start justify-between">
-                      <div className="flex size-10 items-center justify-center rounded-lg bg-sky-100 text-emerald-700">
-                        <Icon className="size-5" />
-                      </div>
-                      <Badge
-                        variant="secondary"
-                        className={cn(
-                          "text-[10px]",
-                          c.highlight && "bg-emerald-100 text-emerald-700"
-                        )}
-                      >
-                        {c.tag}
-                      </Badge>
+              <Card key={c.slug} className="h-full gap-0 py-0 transition hover:-translate-y-0.5 hover:shadow-md">
+                <CardContent className="flex flex-col gap-5 p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex size-10 items-center justify-center rounded-lg bg-sky-100 text-emerald-700">
+                      <Icon className="size-5" />
                     </div>
+                    <Badge
+                      variant="secondary"
+                      className={cn(
+                        "text-[10px]",
+                        c.highlight && "bg-emerald-100 text-emerald-700"
+                      )}
+                    >
+                      {c.tag}
+                    </Badge>
+                  </div>
 
-                    <div className="space-y-1">
-                      <h3 className="text-base font-semibold">{c.name}</h3>
-                      <p className="text-xs text-muted-foreground">
-                        {c.description}
-                      </p>
-                      <p className="pt-1 text-xs font-semibold text-emerald-700">
-                        {c.venueCount} Venues available
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-semibold">{c.name}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      {c.description}
+                    </p>
+                    <p className="pt-1 text-xs font-semibold text-emerald-700">
+                      {c.venueCount} venue tersedia
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
         </div>

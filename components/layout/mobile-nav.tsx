@@ -16,7 +16,6 @@ const navLinks = [
   { title: "Home", href: "/" },
   { title: "Explore", href: "/explore" },
   { title: "MyBooking", href: "/mybooking" },
-  { title: "List Your Venue", href: "/list-your-venue" },
 ];
 
 export function MobileNav() {

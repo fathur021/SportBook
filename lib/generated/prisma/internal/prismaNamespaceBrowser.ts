@@ -62,7 +62,8 @@ export const ModelName = {
   Booking: 'Booking',
   Payment: 'Payment',
   Setting: 'Setting',
-  Review: 'Review'
+  Review: 'Review',
+  RefundRequest: 'RefundRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -281,6 +282,26 @@ export const ReviewScalarFieldEnum = {
 } as const
 
 export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
+
+
+export const RefundRequestScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  paymentId: 'paymentId',
+  userId: 'userId',
+  reason: 'reason',
+  amount: 'amount',
+  refundKey: 'refundKey',
+  status: 'status',
+  adminNote: 'adminNote',
+  handledByAdminId: 'handledByAdminId',
+  requestedAt: 'requestedAt',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RefundRequestScalarFieldEnum = (typeof RefundRequestScalarFieldEnum)[keyof typeof RefundRequestScalarFieldEnum]
 
 
 export const SortOrder = {

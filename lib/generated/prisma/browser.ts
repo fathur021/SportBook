@@ -77,3 +77,8 @@ export type Setting = Prisma.SettingModel
  * 
  */
 export type Review = Prisma.ReviewModel
+/**
+ * Model RefundRequest
+ * 
+ */
+export type RefundRequest = Prisma.RefundRequestModel
