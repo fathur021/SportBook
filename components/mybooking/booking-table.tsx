@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/common/format-rupiah";
+import { RefundRequestButton } from "@/components/mybooking/refund-request-button";
 import { QrCode, RotateCw, Star } from "lucide-react";
 import {
   getBookingBadge,
@@ -125,6 +126,12 @@ export function BookingTable({ bookings, onReview, reviewedIds }: BookingTablePr
                           </Link>
                         </>
                       )}
+                      {booking.paymentStatus === "PAID" ? (
+                        <RefundRequestButton
+                          bookingId={booking.id}
+                          refundStatus={booking.refundStatus}
+                        />
+                      ) : null}
                     </div>
                   </td>
                 </tr>

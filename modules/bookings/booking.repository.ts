@@ -26,6 +26,11 @@ const bookingSelect = {
       amount: true,
     },
   },
+  refundRequests: {
+    orderBy: { requestedAt: "desc" },
+    take: 1,
+    select: { status: true },
+  },
   equipments: {
     select: {
       id: true,
@@ -57,7 +62,7 @@ const bookingSelect = {
       },
     },
   },
-};
+} satisfies Prisma.BookingSelect;
 
 //1 mencari satu lapangan berdasarkan ID (termasuk venue & status aktifnya)
 export function findCourtById(

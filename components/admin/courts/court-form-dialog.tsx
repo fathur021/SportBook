@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useCreateCourtMutation } from "@/lib/redux/admin-api";
-import { ImageUploadField } from "./image-upload-field";
+import { ImageUploadField } from "@/components/admin/shared/image-upload-field";
 type CourtFormDialogProps = {
   trigger: ReactElement;
   slug: string;
@@ -62,8 +62,18 @@ export default function CourtFormDialog({
       setOpen(false);
       setIsIndoor(false);
       event.currentTarget.reset();
-    } catch (err: any) {
-      const serverMsg = err?.data?.error || err?.error || "Gagal membuat court. Coba lagi.";
+    } catch (err: unknown) {
+      const apiError = err as {
+        data?: { error?: unknown };
+        error?: unknown;
+      };
+      const serverMessage = apiError.data?.error ?? apiError.error;
+      const serverMsg =
+        typeof serverMessage === "string"
+          ? serverMessage
+          : err instanceof Error
+            ? err.message
+            : "Gagal membuat court. Coba lagi.";
       setFormError(serverMsg);
     }
   };

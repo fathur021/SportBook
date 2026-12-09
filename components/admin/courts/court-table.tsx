@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { useGetVenueCourtsQuery } from "@/lib/redux/admin-api";
-import { CourtRowActions } from "./Court-row-actions";
+import { CourtRowActions } from "./court-row-actions";
 import {
   AdminStatCards,
   type AdminStatItem,

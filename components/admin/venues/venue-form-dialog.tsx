@@ -63,10 +63,13 @@ export function VenueFormDialog({ trigger }: VenueFormDialogProps) {
       await createVenue(body).unwrap();
       setOpen(false);
       event.currentTarget.reset();
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const apiError = err as {
+        data?: { error?: { message?: string }; message?: string };
+      };
       const message =
-        err?.data?.error?.message ||
-        err?.data?.message ||
+        apiError.data?.error?.message ||
+        apiError.data?.message ||
         "Gagal membuat venue";
       setError(message);
     }

@@ -20,6 +20,7 @@ export type MyBookingItem = {
   bookingStatus: string;
   paymentStatus: string | null;
   paymentMethod: string;
+  refundStatus: string | null;
 };
 
 type BookingRow = {
@@ -35,6 +36,7 @@ type BookingRow = {
     status: string;
     method: string | null;
   } | null;
+  refundRequests: { status: string }[];
   court: {
     name: string;
     sport: string;
@@ -115,6 +117,7 @@ export function toMyBookingItem(row: BookingRow): MyBookingItem {
     paymentMethod: row.payment?.method
       ? row.payment.method.toUpperCase()
       : "-",
+    refundStatus: row.refundRequests[0]?.status ?? null,
   };
 }
 

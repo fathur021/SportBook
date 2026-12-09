@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/common/format-rupiah";
+import { RefundRequestButton } from "@/components/mybooking/refund-request-button";
 import { Calendar, Clock, QrCode, RotateCw, Star } from "lucide-react";
 import {
   getBookingBadge,
@@ -129,6 +130,12 @@ export function BookingCard({ booking, onReview, reviewedIds }: BookingCardProps
               </Link>
             </div>
           )}
+          {booking.paymentStatus === "PAID" ? (
+            <RefundRequestButton
+              bookingId={booking.id}
+              refundStatus={booking.refundStatus}
+            />
+          ) : null}
         </div>
       </div>
     </Card>

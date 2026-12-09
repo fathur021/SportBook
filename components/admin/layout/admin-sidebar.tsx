@@ -14,6 +14,7 @@ import {
   Users,
   Settings,
   KeyRound,
+  Wallet,
   ArrowLeft,
   LogOut,
 } from "lucide-react";
@@ -29,6 +30,7 @@ const MENU_GROUPS = [
     items: [
       { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
       { label: "Kelola Booking", href: "/admin/bookings", icon: CalendarCheck },
+      { label: "Permintaan Refund", href: "/admin/refund", icon: Wallet },
       { label: "Jadwal & Slot", href: "/admin/schedule", icon: Clock },
       { label: "Data Lapangan", href: "/admin/venues", icon: Building2 },
       { label: "Ulasan & Rating", href: "/admin/reviews", icon: Star },

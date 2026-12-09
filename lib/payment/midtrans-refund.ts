@@ -12,14 +12,14 @@ export async function requestMidtransRefund(input: {
     throw new Error("MIDTRANS_SERVER_KEY belum diatur");
   }
   // Proyek saat ini membuat transaksi di sandbox Midtrans.
-  const baseUrl = "https://api.sanbox.midtrans.com";
+  const baseUrl = "https://api.sandbox.midtrans.com";
 
   //bentuk kredensial Basic Auth sesuai format Midtrans
-  const authorization = Buffer.from(`{serverKey}:`).toString("base64");
+  const authorization = Buffer.from(`${serverKey}:`).toString("base64");
 
   // Ambil status terbaru sebelum meminta refund.
   const statusResponse = await fetch(
-    `{baseUrl}/v2/${encodeURIComponent(input.orderCode)}/status`,
+    `${baseUrl}/v2/${encodeURIComponent(input.orderCode)}/status`,
     {
       method: "GET",
       headers: { Authorization: `Basic ${authorization}` },

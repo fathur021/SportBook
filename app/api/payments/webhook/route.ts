@@ -10,6 +10,18 @@ const midtransNotificationSchema = z.object({
   transaction_status: z.string().min(1),
   fraud_status: z.string().optional(),
   payment_type: z.string().optional(),
+  refund_key: z.string().optional(),
+  bank_confirmed_at: z.string().optional(),
+  refunds: z
+    .array(
+      z
+        .object({
+          refund_key: z.string().optional(),
+          bank_confirmed_at: z.string().optional(),
+        })
+        .passthrough(),
+    )
+    .optional(),
 });
 
 function safeEqualHex(a: string, b: string): boolean {
@@ -86,9 +98,54 @@ export async function POST(request: Request): Promise<Response> {
     // 5. Tentukan status berdasarkan transaction_status dari Midtrans
     //    Referensi: https://docs.midtrans.com/docs/https-notification-webhooks
     const txStatus = body.transaction_status;
+        // Deteksi status refund yang dikirim Midtrans.
+    if (txStatus === "refund") {
+      // Cari konfirmasi akhir dari notifikasi Midtrans.
+      const confirmedAt =
+        body.bank_confirmed_at ??
+        body.refunds?.find((item) => item.bank_confirmed_at)?.bank_confirmed_at;
+
+      // Cari permintaan refund yang sedang menunggu hasil Midtrans.
+      const refundRequest = await prisma.refundRequest.findFirst({
+        where: {
+          paymentId: payment.id,
+          status: "PROCESSING",
+          ...(body.refund_key ? { refundKey: body.refund_key } : {}),
+        },
+      });
+
+      // Jika data refund tidak ada, catat untuk pemeriksaan admin.
+      if (!refundRequest) {
+        console.error("Notifikasi refund tidak memiliki permintaan yang cocok:", body.order_id);
+        return Response.json({ message: "Refund request not found" });
+      }
+
+      // Notifikasi awal belum tentu berarti bank sudah menyelesaikan pengembalian.
+      if (!confirmedAt) {
+        return Response.json({ message: "Refund masih menunggu konfirmasi" });
+      }
+
+      // Catat refund selesai dan batalkan booking dalam satu transaksi.
+      await prisma.$transaction([
+        prisma.refundRequest.update({
+          where: { id: refundRequest.id },
+          data: { status: "REFUNDED", processedAt: new Date(confirmedAt) },
+        }),
+        prisma.payment.update({
+          where: { id: payment.id },
+          data: { status: "REFUNDED" },
+        }),
+        prisma.booking.update({
+          where: { id: payment.bookingId },
+          data: { status: "CANCELLED" },
+        }),
+      ]);
+
+      // Akhiri handler agar status refund tidak masuk ke logika pembayaran biasa.
+      return Response.json({ message: "Refund dikonfirmasi Midtrans" });
+    }
     const fraudStatus = body.fraud_status?.toLowerCase();
-    const hasAcceptedFraudStatus =
-      !fraudStatus || fraudStatus === "accept";
+    const hasAcceptedFraudStatus = !fraudStatus || fraudStatus === "accept";
     const isSuccess =
       body.status_code === "200" &&
       hasAcceptedFraudStatus &&
