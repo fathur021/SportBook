@@ -14,7 +14,7 @@ export class InvalidCurrentPasswordError extends Error { // Membuat kelas error 
 // Error khusus kalau akun tidak punya password credential, misalnya akun khusus Google.
 export class CredentialPasswordMissingError extends Error { // Membuat kelas error kedua.
   constructor() { // Fungsi yang jalan saat error dibuat.
-    super("Akun ini belum memiliki password. Gunakan pemulihan akun."); // Pesan yang ramah untuk user.
+    super("Akun ini belum memiliki password. Coba masuk dengan penyedia login yang kamu gunakan."); // Pesan untuk akun tanpa password lokal.
     this.name = "CredentialPasswordMissingError"; // Nama error untuk dikenali di controller.
   } // Akhir constructor.
 } // Akhir kelas.

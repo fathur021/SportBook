@@ -1,4 +1,4 @@
-import { requireAdmin } from "./auth.guard";
+import { requireUser } from "./auth.guard";
 import { changePasswordSchema } from "./change-password.schema";
 import {
   changePasswordService,
@@ -11,7 +11,7 @@ export async function changePasswordController(
   request: Request,
 ): Promise<Response> {
   try {
-    const authorization = await requireAdmin(request);
+    const authorization = await requireUser(request);
     if (!authorization.ok) {
       return Response.json(
         { error: authorization.error },

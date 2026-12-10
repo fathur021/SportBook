@@ -1,4 +1,4 @@
-import { ChangePasswordView } from "@/components/admin/change-password/change-password-view";
+import { ChangePasswordView } from "@/components/account/change-password-view";
 
 export default function AdminChangePasswordPage() {
   return (

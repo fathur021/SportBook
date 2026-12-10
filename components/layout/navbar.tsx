@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BellIcon } from "lucide-react";
-
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavbarAuth } from "@/components/layout/navbar-auth";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/common/utils";
 
@@ -70,9 +69,7 @@ export function Navbar() {
             </Link>
           ))}
 
-          <Button variant="ghost" size="icon-sm" aria-label="Notifikasi">
-            <BellIcon />
-          </Button>
+          <NotificationBell />
 
           <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
 

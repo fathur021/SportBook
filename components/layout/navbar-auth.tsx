@@ -63,6 +63,15 @@ export function NavbarAuth() {
           Admin
         </span>
       )}
+      <Link
+        href="/account/change-password"
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          "px-2.5 text-xs font-semibold",
+        )}
+      >
+        Akun
+      </Link>
       <Button
         variant="ghost"
         size="icon-sm"

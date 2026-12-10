@@ -78,7 +78,7 @@ export function ChangePasswordView() {
             Keamanan Akun
           </CardTitle>
           <CardDescription className="text-xs text-slate-500">
-            Perbarui password akun admin Anda secara berkala.
+            Perbarui password akun Anda secara berkala.
           </CardDescription>
         </div>
       </CardHeader>
