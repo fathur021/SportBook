@@ -79,6 +79,10 @@ export function CourtFilter({ resultCount }: CourtFilterProps) {
     const keyword = params.get("q");
     if (keyword) query.set("q", keyword);
 
+    // Pertahankan pilihan sort agar tidak reset saat filter diterapkan.
+    const sort = params.get("sort");
+    if (sort) query.set("sort", sort);
+
     if (instant) query.set("instant", "1");
     if (sports.length) query.set("sport", sports.join(","));
     if (date) query.set("date", date);

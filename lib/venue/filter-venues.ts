@@ -183,3 +183,40 @@ export function filterVenues(venues: VenueListing[], sp: SearchParams) {
     return true;
   });
 }
+
+// ---------------------------------------------------------------------------
+// Pengurutan venue untuk halaman Explore.
+// Nilai sort dibaca dari query param `?sort=...`.
+// ---------------------------------------------------------------------------
+export type VenueSort = "rating" | "price_asc" | "price_desc" | "name";
+
+export function sortVenues(venues: VenueListing[], sort: string | undefined) {
+  const sorted = [...venues];
+
+  switch (sort) {
+    case "price_asc":
+      sorted.sort(
+        (a, b) => a.pricePerHour - b.pricePerHour || a.name.localeCompare(b.name),
+      );
+      break;
+    case "price_desc":
+      sorted.sort(
+        (a, b) => b.pricePerHour - a.pricePerHour || a.name.localeCompare(b.name),
+      );
+      break;
+    case "name":
+      sorted.sort((a, b) => a.name.localeCompare(b.name));
+      break;
+    case "rating":
+    default:
+      sorted.sort(
+        (a, b) =>
+          b.rating - a.rating ||
+          b.reviewCount - a.reviewCount ||
+          a.name.localeCompare(b.name),
+      );
+      break;
+  }
+
+  return sorted;
+}

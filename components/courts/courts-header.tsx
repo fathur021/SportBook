@@ -148,6 +148,16 @@ export function CourtsHeader() {
 
   const chips = buildChips(searchParams); // Bangun daftar chip badge berdasarkan searchParams saat ini
   const hasFilters = chips.length > 0;    // Cek apakah ada filter yang aktif (panjang array > 0)
+  const sort = searchParams.get("sort") ?? "rating";
+
+  const handleSortChange = (value: string) => {
+    const q = new URLSearchParams(searchParams.toString());
+    if (value && value !== "rating") q.set("sort", value);
+    else q.delete("sort");
+    q.delete("page");
+    const qs = q.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname);
+  };
 
   // -------------------------------------------------------------------------
   // Handler: Hapus SATU chip filter saat tombol (X) diklik
@@ -228,11 +238,15 @@ export function CourtsHeader() {
               Sort by:
             </span>
 
-            <select className="h-9 rounded-md border bg-background px-3 text-xs font-medium outline-none">
-              <option>Highest Rated (≥ 4.8)</option>
-              <option>Lowest Price</option>
-              <option>Highest Price</option>
-              <option>Nearest</option>
+            <select
+              value={sort}
+              onChange={(e) => handleSortChange(e.target.value)}
+              className="h-9 rounded-md border bg-background px-3 text-xs font-medium outline-none"
+            >
+              <option value="rating">Highest Rated</option>
+              <option value="price_asc">Lowest Price</option>
+              <option value="price_desc">Highest Price</option>
+              <option value="name">Name (A-Z)</option>
             </select>
           </div>
         </div>

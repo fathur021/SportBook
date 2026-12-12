@@ -7,7 +7,7 @@ import { Container } from "@/components/layout/container";
 import { VenueListings } from "@/components/venues/venue-listings";
 import { VenuePagination } from "@/components/venues/venue-pagination";
 
-import { filterVenues } from "@/lib/venue/filter-venues";
+import { filterVenues, sortVenues } from "@/lib/venue/filter-venues";
 import { paginate, parsePage } from "@/lib/common/pagination";
 import {
   formatNextAvailableLabel,
@@ -40,9 +40,13 @@ const page = async function Page(props: PageProps<"/explore">) {
   });
 
   const filtered = filterVenues(listings, sp);
+  const sorted = sortVenues(
+    filtered,
+    typeof sp.sort === "string" ? sp.sort : undefined,
+  );
 
   const { items, total, totalPages, currentPage, hasPrev, hasNext } = paginate(
-    filtered,
+    sorted,
     parsePage(sp.page),
     PER_PAGE,
   );
