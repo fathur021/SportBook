@@ -1,5 +1,19 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Run with Docker
+
+1. Copy `.env.docker.example` to `.env` on the server and replace the example passwords, authentication secret, and public URL. Keep the password in `DATABASE_URL_DOCKER` in sync with `POSTGRES_PASSWORD`.
+2. Build and start the app and PostgreSQL:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+   Compose waits for PostgreSQL, applies Prisma migrations, and then starts the app at `http://localhost:3000`.
+3. Follow app logs with `docker compose logs -f app`.
+
+Uploaded images and PostgreSQL data use persistent Docker volumes. The Docker image uses Next.js standalone output and does not include the host `.env` file.
+
 ## Getting Started
 
 First, run the development server:

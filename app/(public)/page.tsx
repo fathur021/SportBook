@@ -9,6 +9,9 @@ import { sportCategories } from "@/lib/venue/sports"
 import { listPopularVenues } from "@/modules/venues/venue.service"
 import { toPopularVenues } from "@/lib/venue/popular-venues"
 
+// Venue berasal dari database, jadi ambil datanya saat request, bukan saat image dibangun.
+export const dynamic = "force-dynamic"
+
 const page = async () => {
   const venuesFromDb = await listPopularVenues()
   const popular = venuesFromDb.map(toPopularVenues)
