@@ -23,6 +23,7 @@ import {
   useDeleteVenueMutation,
 } from "@/lib/redux/admin-api";
 import { ImageUploadField } from "@/components/admin/shared/image-upload-field";
+import { getApiErrorMessage } from "@/lib/common/api-error-message";
 // Tipe data venue yang diterima dari tabel
 type VenueItem = {
   id: string;
@@ -98,10 +99,9 @@ export function VenueRowActions({ item }: VenueRowActionsProps) {
       // Tutup dialog setelah berhasil
       form.reset();
       setOpen(false);
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Jika API error, tampilkan pesan
-      const serverMsg = error?.data?.error || "Gagal memperbarui venue";
-      alert(serverMsg);
+      alert(getApiErrorMessage(error, "Gagal memperbarui venue"));
     }
   }
 
@@ -115,10 +115,9 @@ export function VenueRowActions({ item }: VenueRowActionsProps) {
         slug: item.slug,
         isActive: newStatus,
       }).unwrap();
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Rollback jika API gagal
-      const serverMsg = error?.data?.error || "Gagal mengubah status venue";
-      alert(serverMsg);
+      alert(getApiErrorMessage(error, "Gagal mengubah status venue"));
       setActive(!newStatus); // Kembalikan ke status semula
     }
   }
@@ -135,9 +134,8 @@ export function VenueRowActions({ item }: VenueRowActionsProps) {
 
     try {
       await deleteVenue(item.slug).unwrap();
-    } catch (err: any) {
-      const serverMsg = err?.data?.error || "Gagal menghapus venue";
-      alert(serverMsg);
+    } catch (error: unknown) {
+      alert(getApiErrorMessage(error, "Gagal menghapus venue"));
     }
   }
 

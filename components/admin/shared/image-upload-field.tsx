@@ -59,8 +59,10 @@ export function ImageUploadField({
       }
 
       setUrl(result.url as string);
-    } catch (err: any) {
-      setError(err?.message || "Gagal mengunggah gambar");
+    } catch (error: unknown) {
+      setError(
+        error instanceof Error ? error.message : "Gagal mengunggah gambar",
+      );
     } finally {
       setUploading(false);
     }

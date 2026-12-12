@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select"; // ← dropdown untuk ubah status
 import type { AdminBooking } from "@/lib/redux/admin-api"; // ← tipe data booking
 import { useUpdateBookingStatusMutation } from "@/lib/redux/admin-api"; // ← Redux mutation
+import { getApiErrorMessage } from "@/lib/common/api-error-message";
 
 export function BookingRowActions({ booking }: { booking: AdminBooking }) {
   const [updateStatus] = useUpdateBookingStatusMutation();
@@ -21,9 +22,8 @@ export function BookingRowActions({ booking }: { booking: AdminBooking }) {
         bookingId: booking.id,
         status: newStatus,
       }).unwrap();
-    } catch (err: any) {
-      const serverMsg = err?.data?.error || "Gagal mengubah status booking";
-      alert(serverMsg);
+    } catch (error: unknown) {
+      alert(getApiErrorMessage(error, "Gagal mengubah status booking"));
     }
   }
 

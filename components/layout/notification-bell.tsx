@@ -52,7 +52,6 @@ export function NotificationBell() {
   useEffect(() => {
     // Kosongkan notifikasi jika pengguna belum login.
     if (!userId) {
-      setNotifications([]);
       return;
     }
 

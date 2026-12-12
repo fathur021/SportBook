@@ -22,6 +22,7 @@ import {
   useDeleteCourtMutation,
 } from "@/lib/redux/admin-api";
 import { ImageUploadField } from "@/components/admin/shared/image-upload-field";
+import { getApiErrorMessage } from "@/lib/common/api-error-message";
 
 type CourtItem = {
   id: string;
@@ -55,6 +56,7 @@ export function CourtRowActions({ item, slug }: CourtRowActionsProps) {
   // Segarkan state saat dialog dibuka dengan data terbaru dari tabel
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Reset form fields to current server values when editing starts.
     setName(item.name);
     setSport(item.sport);
     setSurface(item.surface ?? "");
@@ -98,9 +100,8 @@ export function CourtRowActions({ item, slug }: CourtRowActionsProps) {
 
       form.reset();
       setOpen(false);
-    } catch (error: any) {
-      const serverMsg = error?.data?.error || "Gagal memperbarui court";
-      alert(serverMsg);
+    } catch (error: unknown) {
+      alert(getApiErrorMessage(error, "Gagal memperbarui court"));
     }
   }
 
@@ -113,9 +114,8 @@ export function CourtRowActions({ item, slug }: CourtRowActionsProps) {
         courtId: item.id,
         isActive: newStatus,
       }).unwrap();
-    } catch (error: any) {
-      const serverMsg = error?.data?.error || "Gagal mengubah status court";
-      alert(serverMsg);
+    } catch (error: unknown) {
+      alert(getApiErrorMessage(error, "Gagal mengubah status court"));
       setActive(!newStatus);
     }
   }
@@ -137,10 +137,9 @@ export function CourtRowActions({ item, slug }: CourtRowActionsProps) {
         slug,
         courtId: item.id,
       }).unwrap();
-    } catch (err: any) {
+    } catch (error: unknown) {
       // Jika API error, tampilkan pesan
-      const serverMsg = err?.data?.error || "Gagal menghapus court";
-      alert(serverMsg);
+      alert(getApiErrorMessage(error, "Gagal menghapus court"));
     }
   }
   return (

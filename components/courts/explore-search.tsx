@@ -16,6 +16,7 @@ export function ExploreSearch() {
   const [value, setValue] = useState(currentQuery);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Keep the editable search input in sync with browser navigation.
     setValue(currentQuery);
   }, [currentQuery]);
 
