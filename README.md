@@ -1,50 +1,155 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Run with Docker
+<img src="public/logo.png" alt="SportBook" width="96" />
 
-1. Copy `.env.docker.example` to `.env` on the server and replace the example passwords, authentication secret, and public URL. Keep the password in `DATABASE_URL_DOCKER` in sync with `POSTGRES_PASSWORD`.
-2. Build and start the app and PostgreSQL:
+# SportBook
 
-   ```bash
-   docker compose up --build -d
-   ```
+### Temukan lapangan. Atur jadwal. Langsung main.
 
-   Compose waits for PostgreSQL, applies Prisma migrations, and then starts the app at `http://localhost:3000`.
-3. Follow app logs with `docker compose logs -f app`.
+Platform booking lapangan olahraga dengan pencarian venue, ketersediaan jadwal, pembayaran, dan dashboard pengelolaan dalam satu tempat.
 
-Uploaded images and PostgreSQL data use persistent Docker volumes. The Docker image uses Next.js standalone output and does not include the host `.env` file.
+<img src="public/hero.webp" alt="Lapangan padel indoor" width="900" />
 
-## Getting Started
+![Next.js 16](https://img.shields.io/badge/Next.js-16-111111?logo=next.js&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 
-First, run the development server:
+</div>
+
+## Tentang SportBook
+
+SportBook membantu pemain menemukan venue dan memesan lapangan olahraga dengan alur yang praktis. Pemilik venue dan admin dapat mengelola operasional booking dari dashboard.
+
+### Yang bisa dilakukan
+
+| Untuk pemain | Untuk admin |
+| --- | --- |
+| Jelajahi dan filter venue | Kelola venue, lapangan, dan perlengkapan |
+| Lihat jadwal dan ketersediaan lapangan | Pantau jadwal dan status booking |
+| Booking lapangan dan perlengkapan | Kelola pengguna, pengaturan, dan laporan |
+| Bayar melalui Midtrans dan lihat riwayat booking | Tinjau ulasan dan permintaan refund |
+| Beri ulasan setelah bermain | Atur jam operasional dan kebijakan booking |
+
+## Teknologi
+
+**Next.js 16** | **React 19** | **TypeScript** | **Tailwind CSS 4** | **PostgreSQL 17** | **Prisma 7** | **Better Auth** | **Midtrans**
+
+## Mulai dalam beberapa menit
+
+### Kebutuhan
+
+- Node.js 22 atau lebih baru
+- npm
+- Docker dengan Docker Compose
+
+### 1. Pasang dependensi dan siapkan environment
+
+```bash
+npm ci
+cp .env.docker.example .env
+```
+
+Di Windows PowerShell, gunakan `Copy-Item .env.docker.example .env` untuk menyalin file.
+
+Pastikan nilai `POSTGRES_PASSWORD` cocok dengan password pada `DATABASE_URL` dan `DATABASE_URL_DOCKER`. URL database untuk aplikasi yang berjalan langsung di komputer harus memakai host `localhost`; URL untuk container harus memakai host `db`. Atur `BETTER_AUTH_SECRET` menjadi nilai acak dengan panjang minimal 32 karakter dan gunakan `http://localhost:3000` sebagai `BETTER_AUTH_URL` saat pengembangan.
+
+### 2. Siapkan jaringan dan database
+
+Compose memakai jaringan eksternal `sportbook-network`. Buat jaringan ini sekali:
+
+```bash
+docker network create sportbook-network
+npm run db:up
+```
+
+### 3. Terapkan skema dan isi data contoh
+
+```bash
+npx prisma migrate deploy
+npm run db:seed
+```
+
+Seed menyiapkan venue, lapangan, dan perlengkapan contoh. Jalankan aplikasi:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka **[http://localhost:3000](http://localhost:3000)** untuk mulai menjelajah.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Menjalankan seluruh aplikasi dengan Docker
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Isi `.env.docker.example` yang sudah disalin menjadi `.env`. Ganti semua nilai contoh, terutama password database, secret autentikasi, dan URL aplikasi. Untuk deployment, set `BETTER_AUTH_URL` ke URL publik aplikasi.
 
-## Learn More
+```bash
+docker network create sportbook-network
+docker compose up --build -d
+```
 
-To learn more about Next.js, take a look at the following resources:
+Lihat log aplikasi:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+docker compose logs -f app
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Compose menunggu database siap, menerapkan migrasi, lalu menjalankan aplikasi pada port `3000`. PostgreSQL dan file unggahan menggunakan Docker volumes agar datanya bertahan setelah container berhenti.
 
-## Deploy on Vercel
+```bash
+docker compose down
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Perintah tersebut menghentikan container tanpa menghapus volume data.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Konfigurasi
+
+| Variabel | Keterangan |
+| --- | --- |
+| `POSTGRES_USER` | Pengguna PostgreSQL |
+| `POSTGRES_PASSWORD` | Password PostgreSQL; samakan dengan password pada URL koneksi |
+| `POSTGRES_DB` | Nama database |
+| `DATABASE_URL` | URL PostgreSQL untuk proses yang berjalan di host, biasanya `localhost` |
+| `DATABASE_URL_DOCKER` | URL PostgreSQL untuk container, dengan hostname `db` |
+| `BETTER_AUTH_SECRET` | Secret autentikasi, minimal 32 karakter |
+| `BETTER_AUTH_URL` | URL dasar aplikasi |
+| `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` | Client key Midtrans yang dapat diakses browser |
+| `MIDTRANS_SERVER_KEY` | Server key Midtrans untuk pembayaran dan refund |
+| `MIDTRANS_SIGNATURE_KEY` | Kunci untuk validasi webhook pembayaran |
+
+Midtrans bersifat opsional untuk pengembangan lokal. Jangan masukkan `.env` atau secret ke version control.
+
+## Perintah praktis
+
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Jalankan server pengembangan |
+| `npm run build` | Buat build produksi |
+| `npm run start` | Jalankan build produksi |
+| `npm run lint` | Periksa kode dengan ESLint |
+| `npm run db:up` | Nyalakan PostgreSQL |
+| `npm run db:down` | Hentikan layanan Compose |
+| `npm run db:status` | Lihat status layanan Compose |
+| `npm run db:seed` | Isi atau perbarui data contoh |
+
+## Struktur proyek
+
+```text
+app/          Halaman, route API, dan dashboard admin
+components/   Komponen antarmuka
+lib/          Utilitas, autentikasi, dan koneksi database
+modules/      Logika domain aplikasi
+prisma/       Skema, migrasi, dan seed database
+public/       Aset statis dan unggahan
+```
+
+## Health check
+
+Endpoint `GET /api/health` memeriksa koneksi database. Endpoint ini digunakan sebagai health check pada container.
+
+---
+
+<div align="center">
+
+Dibuat untuk memudahkan semua orang menemukan tempat bermain dan segera mulai berolahraga.
+
+</div>

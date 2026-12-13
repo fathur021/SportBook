@@ -1,3 +1,4 @@
+
 services:
   db:
     image: postgres:17-alpine
@@ -40,15 +41,23 @@ services:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set BETTER_AUTH_URL in .env}
       MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
       MIDTRANS_SIGNATURE_KEY: ${MIDTRANS_SIGNATURE_KEY:-}
-    ports:
-      - "3000:3000"
     volumes:
       - sportbook_uploads:/app/public/uploads
     depends_on:
       migrate:
         condition: service_completed_successfully
     restart: unless-stopped
+    networks:
+      - default
+      - sportbook-network
 
 volumes:
   sportbook_pgdata:
   sportbook_uploads:
+
+networks:
+  default:
+    driver: bridge
+  sportbook-network:
+    external: true
+    name: sportbook-network
