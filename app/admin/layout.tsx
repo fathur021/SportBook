@@ -1,4 +1,5 @@
 import { AdminSidebar } from "@/components/admin/layout/admin-sidebar";
+import { AdminUserMenu } from "@/components/admin/layout/admin-user-menu";
 import { auth } from "@/lib/auth/auth";
 import { ReactNode } from "react";
 import { headers } from "next/headers";
@@ -16,7 +17,7 @@ export default async function AdminLayout({
     redirect("/login?next=/admin");
   }
   if (session.user.role !== "ADMIN") {
-    // bukan admin → juga diarahkan ke login (sesuai permintaan)
+    // bukan admin, arahkan ke login
     redirect("/login?next=/admin");
   }
   return (
@@ -35,20 +36,10 @@ export default async function AdminLayout({
               Panel Admin
             </h2>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-medium text-slate-500">
-              Halo {session.user.name}{" "}
-              {/* [UBAH] — dari hardcoded "Halo Admin" */}
-            </span>
-            <div
-              className="h-8 w-8 rounded-full bg-emerald-600
-            text-white flex items-center justify-center
-             font-bold text-xs"
-            >
-              {/* [ herbsNama initials, opsional ubah — biarkan "AD" kalau malas */}
-              {session.user.name.slice(0, 2).toUpperCase()}
-            </div>
-          </div>
+          <AdminUserMenu
+            name={session.user.name}
+            email={session.user.email}
+          />
         </header>
         <main className="flex-1 min-w-0 max-w-full p-6 md:p-8">{children}</main>
       </div>
