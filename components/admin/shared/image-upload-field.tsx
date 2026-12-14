@@ -52,13 +52,22 @@ export function ImageUploadField({
         method: "POST",
         body,
       });
-      const result = await response.json();
+
+      const contentType = response.headers.get("content-type") ?? "";
+      const result = contentType.includes("application/json")
+        ? await response.json()
+        : null;
 
       if (!response.ok) {
-        throw new Error(result?.error || "Gagal mengunggah gambar");
+        const message =
+          (result && typeof result.error === "string" && result.error) ||
+          (response.status === 413
+            ? "Ukuran gambar terlalu besar"
+            : "Gagal mengunggah gambar");
+        throw new Error(message);
       }
 
-      setUrl(result.url as string);
+      setUrl(result?.url as string);
     } catch (error: unknown) {
       setError(
         error instanceof Error ? error.message : "Gagal mengunggah gambar",

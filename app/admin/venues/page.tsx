@@ -22,6 +22,7 @@ export default function AdminVenuePage() {
         </div>
 
         <VenueFormDialog
+          mode="create"
           trigger={
             <Button variant="brand" size="sm" className="shadow-sm">
               <Plus data-icon="inline-start" />
