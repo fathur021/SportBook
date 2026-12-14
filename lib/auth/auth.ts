@@ -16,22 +16,30 @@ if (!baseURL) {
 export const auth = betterAuth({
   secret,
   baseURL,
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
+
+  trustedOrigins: ["https://sportbook.fathur.biz.id"],
+
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+
   emailAndPassword: {
     enabled: true,
   },
+
   session: {
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
   },
+
   user: {
     additionalFields: {
       role: {
         type: "string",
         required: false,
         defaultValue: "USER",
-        input: false
-      }
-    }
-  }
+        input: false,
+      },
+    },
+  },
 });
