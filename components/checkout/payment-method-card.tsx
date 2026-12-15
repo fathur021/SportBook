@@ -14,6 +14,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { Card } from "@/components/ui/card";
 import { formatRupiah } from "@/lib/common/format-rupiah";
@@ -92,14 +93,14 @@ export function PaymentMethodCard({
       };
 
       if (!res.ok || !json.data?.token) {
-        alert(json.error ?? "Gagal memulai pembayaran");
+        toast.error(json.error ?? "Gagal memulai pembayaran");
         return;
       }
 
       // Buka popup Midtrans. Di sinilah pengguna memilih metode pembayaran.
       const snapPay = window.snap?.pay;
       if (typeof snapPay !== "function") {
-        alert("Halaman pembayaran belum siap, coba lagi");
+        toast.error("Halaman pembayaran belum siap, coba lagi");
         return;
       }
 
@@ -112,7 +113,7 @@ export function PaymentMethodCard({
         },
         onError: (error: unknown) => {
           console.error("Pembayaran error", error);
-          alert("Pembayaran gagal diproses. Silakan coba lagi.");
+          toast.error("Pembayaran gagal diproses. Silakan coba lagi.");
         },
       });
     } finally {

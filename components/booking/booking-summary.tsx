@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatRupiah } from "@/lib/common/format-rupiah";
@@ -5,6 +7,7 @@ import { addHoursToTime } from "@/lib/booking/time-slots";
 import type { EquipmentItem } from "@/lib/equipment/equipment";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 type BookingSummaryProps = {
   venueName: string;
@@ -80,13 +83,13 @@ export function BookingSummary({
       });
       const json = await res.json();
       if (!res.ok) {
-        alert(json.error || "Gagal membuat booking");
+        toast.error(json.error || "Gagal membuat booking");
         setCreating(false);
         return;
       }
       const bookingId = json.data?.id || json.id;
       if (!bookingId) {
-        alert("Gagal mendapatkan ID booking");
+        toast.error("Gagal mendapatkan ID booking");
         setCreating(false);
         return;
       }
@@ -94,7 +97,7 @@ export function BookingSummary({
       const params = new URLSearchParams({ bookingId });
       router.push(`/checkout?${params.toString()}`);
     } catch {
-      alert("Terjadi kesalahan saat membuat booking");
+      toast.error("Terjadi kesalahan saat membuat booking");
       setCreating(false);
     }
   };

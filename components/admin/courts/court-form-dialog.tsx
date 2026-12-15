@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useCreateCourtMutation } from "@/lib/redux/admin-api";
 import { ImageUploadField } from "@/components/admin/shared/image-upload-field";
+import toast from "react-hot-toast"; // Untuk menampilkan pesan singkat (toast)
 type CourtFormDialogProps = {
   trigger: ReactElement;
   slug: string;
@@ -37,7 +38,9 @@ export default function CourtFormDialog({
     event.preventDefault();
     setFormError(null);
 
-    const formData = new FormData(event.currentTarget);
+    // Simpan referensi form dulu, karena event.currentTarget bisa jadi null setelah await
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const name = formData.get("name")?.toString()?.trim();
     const sport = formData.get("sport")?.toString()?.trim();
     const surfaceRaw = formData.get("surface")?.toString()?.trim();
@@ -59,9 +62,13 @@ export default function CourtFormDialog({
         slug,
         body: { name, sport, surface, isIndoor, pricePerHour, image, maxPlayers },
       }).unwrap();
+
+      // Tampilkan pesan sukses setelah data benar-benar tersimpan
+      toast.success("Court berhasil ditambahkan");
+
       setOpen(false);
       setIsIndoor(false);
-      event.currentTarget.reset();
+      form.reset();
     } catch (err: unknown) {
       const apiError = err as {
         data?: { error?: unknown };
@@ -75,6 +82,9 @@ export default function CourtFormDialog({
             ? err.message
             : "Gagal membuat court. Coba lagi.";
       setFormError(serverMsg);
+
+      // Tampilkan pesan gagal kalau proses simpan bermasalah
+      toast.error(serverMsg);
     }
   };
 

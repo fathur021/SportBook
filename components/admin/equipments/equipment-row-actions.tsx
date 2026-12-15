@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation"; // ← untuk refresh halaman tanpa reload
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
-import { Pencil,Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -18,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { ConfirmDialog } from "@/components/admin/shared/confirm-dialog";
 
 type EquipmentItem = {
   id: string;
@@ -29,10 +31,11 @@ type EquipmentItem = {
 };
 
 export function EquipmentRowActions({ item }: { item: EquipmentItem }) {
-  const router = useRouter(); // ← untuk refresh data tanpa reload halaman
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(item.isActive); // ← status aktif/non-aktif
+  const [openDelete, setOpenDelete] = useState(false); // Atur buka/tutup popup konfirmasi hapus
+  const [active, setActive] = useState(item.isActive);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,9 +46,9 @@ export function EquipmentRowActions({ item }: { item: EquipmentItem }) {
 
     const data = {
       name: String(formData.get("name") ?? "").trim(),
-      category: String(formData.get("category") ?? "").trim() || null, // ← kategori (bisa null)
-      price: Number(formData.get("price")), // ← harga (angka)
-      stock: Number(formData.get("stock")), // ← stok (angka)
+      category: String(formData.get("category") ?? "").trim() || null,
+      price: Number(formData.get("price")),
+      stock: Number(formData.get("stock")),
     };
     try {
       const res = await fetch(`/api/admin/equipments/${item.id}`, {
@@ -56,71 +59,71 @@ export function EquipmentRowActions({ item }: { item: EquipmentItem }) {
       });
       if (!res.ok) {
         const error = await res.json();
-        alert(error.error || "Fafal memperbarui equipment");
+        toast.error(error.error || "Gagal memperbarui equipment");
         return;
       }
+      toast.success("Equipment berhasil diperbarui");
       form.reset();
       setOpen(false);
-      router.refresh(); // ← refresh data server component tanpa reload halaman
+      router.refresh();
     } catch (error) {
       console.error("Gagal memperbarui equipment: ", error);
-      alert("Terjadi kesalahan saat memperbarui equipment");
+      toast.error("Terjadi kesalahan saat memperbarui equipment");
     } finally {
       setLoading(false);
     }
   }
 
   async function handleToggle() {
-    // ← toggle status aktif/non-aktif
-    const newStatus = !active; // ← balik status: true→false atau false→true
-    setActive(newStatus); // ← langsung ubah tampilan switch
+    const newStatus = !active;
+    setActive(newStatus);
 
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/equipments/${item.id}`, {
-        method: "PATCH", // ← PATCH untuk update sebagian data
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ isActive: newStatus }), // ← kirim status baru
+        body: JSON.stringify({ isActive: newStatus }),
       });
 
       if (!res.ok) {
         const error = await res.json();
-        alert(error.error || "Gagal mengubah status equipment");
-        setActive(!newStatus); // ← kembalikan status jika gagal
+        toast.error(error.error || "Gagal mengubah status equipment");
+        setActive(!newStatus);
         return;
       }
-      router.refresh(); // ← refresh data tabel tanpa reload halaman
+      toast.success(newStatus ? "Equipment diaktifkan" : "Equipment dinonaktifkan");
+      router.refresh();
     } catch (err) {
       console.error("Gagal mengubah status equipment:", err);
-      alert("Terjadi kesalahan saat mengubah status equipment");
-      setActive(!newStatus); // ← kembalikan status jika gagal
+      toast.error("Terjadi kesalahan saat mengubah status equipment");
+      setActive(!newStatus);
     } finally {
       setLoading(false);
     }
   }
-  
-  async function handleDelete(){
-    if(!confirm(`Yakin ingin menghapus "${item.name}" secara permanen?`)) return;
-    if(!confirm(`PERINGATAN: Tindakan ini tidak bisa dibatalkan!`)) return;
 
+  async function handleDelete() {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/equipments/${item.id}`, {
-        method:"DELETE",
-        credentials:"include"
-      })
-      if(!res.ok){
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) {
         const error = await res.json();
-        alert(error.error || "Gagal menghapus equipment");
+        toast.error(error.error || "Gagal menghapus equipment");
         return;
       }
+      setOpenDelete(false);
+      toast.success("Equipment berhasil dihapus");
       router.refresh();
     } catch (error) {
       console.error("Gagal menghapus equipment : ", error);
-      alert("Terjadi kesalahan saat menghapus equipment")
-    }finally{
-      setLoading(false)
+      toast.error("Terjadi kesalahan saat menghapus equipment");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -139,38 +142,35 @@ export function EquipmentRowActions({ item }: { item: EquipmentItem }) {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="">
-            {/* Field 1: Nama peralatan */}
             <div className="space-y-1.5">
               <Label htmlFor="edit-equipment-name">Nama peralatan *</Label>
               <Input
                 id="edit-equipment-name"
-                name="name" // ← name harus sama saat baca FormData
+                name="name"
                 placeholder="Rental Racket (Wilson Pro)"
-                defaultValue={item.name} // ← isi otomatis dengan data existing
-                required // ← wajib diisi
+                defaultValue={item.name}
+                required
               />
             </div>
 
-            {/* Field 2: Kategori */}
             <div className="space-y-1.5">
               <Label htmlFor="edit-equipment-category">Kategori</Label>
               <Input
                 id="edit-equipment-category"
                 name="category"
                 placeholder="Racket, Ball, Net, dll"
-                defaultValue={item.category ?? ""} // ← jika null, tampilkan kosong
+                defaultValue={item.category ?? ""}
               />
             </div>
 
-            {/* Field 3 & 4: Harga dan Stok (2 kolom berdampingan) */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="edit-equipment-price">Harga sewa (Rp) *</Label>
                 <Input
                   id="edit-equipment-price"
                   name="price"
-                  type="number" // ← input angka
-                  min={10000} // ← minimal 10000
+                  type="number"
+                  min={10000}
                   step={1}
                   placeholder="70000"
                   defaultValue={item.price}
@@ -192,14 +192,13 @@ export function EquipmentRowActions({ item }: { item: EquipmentItem }) {
               </div>
             </div>
 
-            {/* Tombol di bawah dialog */}
             <DialogFooter>
               <DialogClose className="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-input bg-background hover:bg-accent hover:text-accent-foreground text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 gap-1.5 px-4 py-2">
                 Batal
               </DialogClose>
               <Button
                 type="submit"
-                disabled={loading} // ← disable saat sedang menyimpan
+                disabled={loading}
                 className="bg-emerald-600 text-white hover:bg-emerald-700"
               >
                 {loading ? "Menyimpan..." : "Perbarui Equipment"}
@@ -209,24 +208,34 @@ export function EquipmentRowActions({ item }: { item: EquipmentItem }) {
         </DialogContent>
       </Dialog>
 
-      {/* Switch toggle untuk aktif/non-aktif */}
       <Switch
-        checked={active} // ← sesuai dengan status equipment
-        onCheckedChange={handleToggle} // ← saat switch di klik
-        size="sm" // ← ukuran kecil
-        disabled={loading} // ← disable saat sedang menyimpan
+        checked={active}
+        onCheckedChange={handleToggle}
+        size="sm"
+        disabled={loading}
       />
+
+      {/* Tombol ini hanya membuka popup konfirmasi */}
       <Button
-        variant="ghost"                     // ← gaya tombol transparan
-        size="sm"                           // ← ukuran kecil
-        onClick={handleDelete}              // ← saat diklik, jalankan handleDelete
-        disabled={loading}                  // ← disable saat proses
+        variant="ghost"
+        size="sm"
+        onClick={() => setOpenDelete(true)}
+        disabled={loading}
         className="text-destructive hover:text-destructive hover:bg-destructive/10"
-        // ← warna merah untuk menandakan aksi berbahaya
       >
-        <Trash2 data-icon="inline-start" size={14} /> {/* ← ikon */}
+        <Trash2 data-icon="inline-start" size={14} />
         Hapus
       </Button>
+
+      <ConfirmDialog
+        open={openDelete}
+        onOpenChange={setOpenDelete}
+        title="Hapus equipment?"
+        description={`Yakin ingin menghapus "${item.name}"? Tindakan ini tidak bisa dibatalkan.`}
+        confirmText="Hapus"
+        loading={loading}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

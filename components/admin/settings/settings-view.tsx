@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CalendarClock, Clock3, CreditCard } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { cn } from "@/lib/common/utils";
 import { BookingRulesSection } from "@/components/admin/settings/sections/booking-rules-section";
@@ -157,9 +158,13 @@ export function SettingsView() {
       await updateSettings(values).unwrap();
       // Cache sudah diperbarui oleh mutation, jadi form kembali ke data server.
       setDraft(null);
-      setMessage({ type: "success", text: "Pengaturan berhasil disimpan." });
+      const text = "Pengaturan berhasil disimpan.";
+      setMessage({ type: "success", text });
+      toast.success(text);
     } catch (error) {
-      setMessage({ type: "error", text: getErrorMessage(error) });
+      const text = getErrorMessage(error);
+      setMessage({ type: "error", text });
+      toast.error(text);
     }
   };
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { Toaster } from "react-hot-toast"; // Wadah toast, cukup dipasang sekali di layout
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -27,6 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
+        {/* Komponen ini yang menampilkan pesan toast di layar */}
+        <Toaster position="top-right" />
       </body>
     </html>
   );

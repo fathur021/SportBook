@@ -1,14 +1,15 @@
 "use client";
 
+import toast from "react-hot-toast";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"; // ← dropdown untuk ubah status
-import type { AdminBooking } from "@/lib/redux/admin-api"; // ← tipe data booking
-import { useUpdateBookingStatusMutation } from "@/lib/redux/admin-api"; // ← Redux mutation
+} from "@/components/ui/select";
+import type { AdminBooking } from "@/lib/redux/admin-api";
+import { useUpdateBookingStatusMutation } from "@/lib/redux/admin-api";
 import { getApiErrorMessage } from "@/lib/common/api-error-message";
 
 export function BookingRowActions({ booking }: { booking: AdminBooking }) {
@@ -16,30 +17,15 @@ export function BookingRowActions({ booking }: { booking: AdminBooking }) {
 
   // Fungsi saat user pilih status baru dari dropdown
   async function handleStatusChange(newStatus: string | null) {
-    if (!newStatus) return; // ← abaikan jika null
+    if (!newStatus) return;
     try {
       await updateStatus({
         bookingId: booking.id,
         status: newStatus,
       }).unwrap();
+      toast.success("Status booking berhasil diperbarui");
     } catch (error: unknown) {
-      alert(getApiErrorMessage(error, "Gagal mengubah status booking"));
-    }
-  }
-
-  // Label status dalam bahasa Indonesia
-  function getStatusLabel(status: string): string {
-    switch (status) {
-      case "PENDING":
-        return "Menunggu";
-      case "CONFIRMED":
-        return "Dikonfirmasi";
-      case "COMPLETED":
-        return "Selesai";
-      case "CANCELLED":
-        return "Dibatalkan";
-      default:
-        return status;
+      toast.error(getApiErrorMessage(error, "Gagal mengubah status booking"));
     }
   }
 

@@ -12,6 +12,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { ConfirmDialog } from "@/components/admin/shared/confirm-dialog";
 import { cn } from "@/lib/common/utils";
 
 const authLinks = [
@@ -22,6 +23,8 @@ const authLinks = [
 export function NavbarAuth() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false); // Atur popup konfirmasi logout
+  const [loggingOut, setLoggingOut] = useState(false);
   // Hook Better Auth: otomatis cek sesi via /api/auth/get-session
   const { data: session, isPending, error } = authClient.useSession();
 
@@ -51,17 +54,25 @@ export function NavbarAuth() {
   }
 
   const handleLogout = async () => {
-    setOpen(false);
-    await authClient.signOut(); // hapus sesi di server + cookie
-    router.push("/");
-    router.refresh(); // supaya navbar ikut segar kembali
+    setLoggingOut(true);
+    try {
+      const result = await authClient.signOut(); // hapus sesi di server + cookie
+      if (result?.error) return;
+
+      setConfirmLogout(false);
+      router.push("/");
+      router.refresh(); // supaya navbar ikut segar kembali
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const isAdmin = (session.user as { role?: string }).role === "ADMIN";
 
   // Sudah login, tampilkan menu akun sebagai dropdown
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
@@ -105,13 +116,29 @@ export function NavbarAuth() {
             variant="ghost"
             size="sm"
             className="w-full justify-start gap-2 px-2 text-red-600 hover:bg-red-50 hover:text-red-600"
-            onClick={handleLogout}
+            onClick={() => {
+              setOpen(false);
+              setConfirmLogout(true);
+            }}
           >
             <LogOutIcon className="h-4 w-4" />
             Keluar
           </Button>
         </div>
       </PopoverContent>
-    </Popover>
+      </Popover>
+
+      {/* Konfirmasi sebelum logout */}
+      <ConfirmDialog
+        open={confirmLogout}
+        onOpenChange={setConfirmLogout}
+        title="Yakin ingin keluar?"
+        description="Sesi akun ini akan diakhiri. Kamu perlu masuk lagi untuk melanjutkan."
+        confirmText="Keluar"
+        confirmVariant="default"
+        loading={loggingOut}
+        onConfirm={handleLogout}
+      />
+    </>
   );
 }

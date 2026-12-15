@@ -1,8 +1,9 @@
 "use client";
 import { FormEvent, useEffect, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -23,6 +24,7 @@ import {
 } from "@/lib/redux/admin-api";
 import { ImageUploadField } from "@/components/admin/shared/image-upload-field";
 import { getApiErrorMessage } from "@/lib/common/api-error-message";
+import { ConfirmDialog } from "@/components/admin/shared/confirm-dialog"; // Popup konfirmasi yang dipakai ulang
 
 type CourtItem = {
   id: string;
@@ -76,6 +78,7 @@ export function CourtRowActions({ item, slug }: CourtRowActionsProps) {
     useToggleCourtMutation();
   const [deleteCourt, { isLoading: isLoadingDelete }] =
     useDeleteCourtMutation();
+  const [openDelete, setOpenDelete] = useState(false); // Mengatur buka/tutup dialog konfirmasi hapus
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,10 +101,11 @@ export function CourtRowActions({ item, slug }: CourtRowActionsProps) {
         body: data,
       }).unwrap();
 
+      toast.success("Court berhasil diperbarui");
       form.reset();
       setOpen(false);
     } catch (error: unknown) {
-      alert(getApiErrorMessage(error, "Gagal memperbarui court"));
+      toast.error(getApiErrorMessage(error, "Gagal memperbarui court"));
     }
   }
 
@@ -114,32 +118,26 @@ export function CourtRowActions({ item, slug }: CourtRowActionsProps) {
         courtId: item.id,
         isActive: newStatus,
       }).unwrap();
+      toast.success(newStatus ? "Court diaktifkan" : "Court dinonaktifkan");
     } catch (error: unknown) {
-      alert(getApiErrorMessage(error, "Gagal mengubah status court"));
+      toast.error(getApiErrorMessage(error, "Gagal mengubah status court"));
       setActive(!newStatus);
     }
   }
   async function handleDelete() {
-    // Konfirmasi pertama — pastikan user ingin menghapus
-    if (!confirm(`Yakin ingin menghapus "${item.name}" secara permanen?`))
-      return;
-    // Konfirmasi kedua — peringatan bahwa tindakan tidak bisa dibatalkan
-    if (
-      !confirm(
-        `PERINGATAN: Tindakan ini tidak bisa dibatalkan! Semua booking terkait juga akan dihapus.`,
-      )
-    )
-      return;
-
     try {
-      // Kirim DELETE request ke API via Redux mutation untuk hard delete
+      // Kirim permintaan hapus ke API
       await deleteCourt({
         slug,
         courtId: item.id,
       }).unwrap();
+
+      // Tutup dialog setelah berhasil hapus
+      setOpenDelete(false);
+      toast.success("Court berhasil dihapus");
     } catch (error: unknown) {
-      // Jika API error, tampilkan pesan
-      alert(getApiErrorMessage(error, "Gagal menghapus court"));
+      // Jika gagal, tampilkan pesan error
+      toast.error(getApiErrorMessage(error, "Gagal menghapus court"));
     }
   }
   return (
@@ -259,16 +257,28 @@ export function CourtRowActions({ item, slug }: CourtRowActionsProps) {
         size="sm"
         disabled={isLoadingToggle}
       />
+      {/* Tombol ini hanya membuka dialog konfirmasi, bukan langsung hapus */}
       <Button
         variant="ghost"
         size="sm"
-        onClick={handleDelete}
+        onClick={() => setOpenDelete(true)}
         disabled={isLoadingDelete}
         className="text-destructive hover:text-destructive hover:bg-destructive/10"
       >
         <Trash2 data-icon="inline-start" size={14} />
         Hapus
       </Button>
+
+      {/* Dialog konfirmasi hapus */}
+      <ConfirmDialog
+        open={openDelete}
+        onOpenChange={setOpenDelete}
+        title="Hapus court?"
+        description={`Yakin ingin menghapus "${item.name}"? Tindakan ini tidak bisa dibatalkan dan booking terkait juga akan ikut terhapus.`}
+        confirmText="Hapus"
+        loading={isLoadingDelete}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

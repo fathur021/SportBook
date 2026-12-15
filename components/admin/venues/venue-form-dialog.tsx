@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent, ReactElement } from "react";
+import type { ChangeEvent, FormEvent, ReactElement } from "react";
 import { useState } from "react";
 
 import { ImageUploadField } from "@/components/admin/shared/image-upload-field";
@@ -24,6 +24,7 @@ import {
   useCreateVenueMutation,
   useUpdateVenueMutation,
 } from "@/lib/redux/admin-api";
+import toast from "react-hot-toast";
 
 type VenueFormValues = {
   id?: string;
@@ -51,6 +52,34 @@ type VenueFormDialogProps =
       venue: VenueFormValues;
     };
 
+// State input dipakai supaya nilai tidak berubah setelah komponen terpasang
+type VenueFormState = {
+  name: string;
+  slug: string;
+  city: string;
+  phone: string;
+  email: string;
+  address: string;
+  description: string;
+  facilities: string;
+  popularityRank: string;
+};
+
+// Ubah data venue dari server menjadi bentuk yang dipakai form
+function toFormState(venue: VenueFormValues | null): VenueFormState {
+  return {
+    name: venue?.name ?? "",
+    slug: venue?.slug ?? "",
+    city: venue?.city ?? "",
+    phone: venue?.phone ?? "",
+    email: venue?.email ?? "",
+    address: venue?.address ?? "",
+    description: venue?.description ?? "",
+    facilities: venue?.facilities?.join(", ") ?? "",
+    popularityRank: venue?.popularityRank?.toString() ?? "",
+  };
+}
+
 export function VenueFormDialog(props: VenueFormDialogProps) {
   const { mode, trigger } = props;
   const venue = mode === "edit" ? props.venue : null;
@@ -58,45 +87,58 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [popular, setPopular] = useState(venue?.isPopular ?? false);
+  const [form, setForm] = useState<VenueFormState>(() => toFormState(venue)); // Semua field teks dikendalikan lewat state
   const [createVenue, { isLoading: isCreating }] = useCreateVenueMutation();
   const [updateVenue, { isLoading: isUpdating }] = useUpdateVenueMutation();
 
   const isLoading = isCreating || isUpdating;
 
+  // Kembalikan form ke nilai terakhir dari server setiap kali dibuka
+  function resetForm() {
+    setForm(toFormState(venue));
+    setPopular(venue?.isPopular ?? false);
+    setError("");
+  }
+
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
     if (nextOpen) {
-      setError("");
-      setPopular(venue?.isPopular ?? false);
+      resetForm();
     }
+  }
+
+  // Handler bersama untuk mengubah field teks
+  function handleFieldChange(field: keyof VenueFormState) {
+    return (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const value = event.target.value;
+      setForm((previous) => ({ ...previous, [field]: value }));
+    };
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
 
-    const name = String(formData.get("name") ?? "").trim();
-    const slug = String(formData.get("slug") ?? "").trim();
-    const address = String(formData.get("address") ?? "").trim();
-    const city = String(formData.get("city") ?? "").trim();
-    const phone = String(formData.get("phone") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
+    const name = form.name.trim();
+    const slug = form.slug.trim();
+    const address = form.address.trim();
+    const city = form.city.trim();
+    const phone = form.phone.trim();
+    const email = form.email.trim();
     const coverImage = String(formData.get("coverImage") ?? "").trim();
-    const description = String(formData.get("description") ?? "").trim();
-    const facilitiesRaw = String(formData.get("facilities") ?? "");
+    const description = form.description.trim();
 
-    const facilities = facilitiesRaw
-      ? facilitiesRaw
+    const facilities = form.facilities
+      ? form.facilities
           .split(",")
-          .map((f) => f.trim())
+          .map((item) => item.trim())
           .filter(Boolean)
       : [];
 
-    const rankRaw = String(formData.get("popularityRank") ?? "");
-    const parsedRank = Number(rankRaw);
+    const parsedRank = Number(form.popularityRank);
     const popularityRank =
       popular && Number.isInteger(parsedRank) && parsedRank > 0
         ? parsedRank
@@ -120,8 +162,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
           popularityRank,
         }).unwrap();
 
-        form.reset();
-        setPopular(false);
+        toast.success("Venue berhasil ditambahkan");
+        resetForm();
         setOpen(false);
         return;
       }
@@ -142,14 +184,15 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
         },
       }).unwrap();
 
+      toast.success("Venue berhasil diperbarui");
       setOpen(false);
     } catch (err: unknown) {
-      setError(
-        getApiErrorMessage(
-          err,
-          mode === "create" ? "Gagal membuat venue" : "Gagal memperbarui venue",
-        ),
+      const message = getApiErrorMessage(
+        err,
+        mode === "create" ? "Gagal membuat venue" : "Gagal memperbarui venue",
       );
+      setError(message);
+      toast.error(message);
     }
   }
 
@@ -182,7 +225,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                 id={`${mode}-venue-name`}
                 name="name"
                 placeholder="SportHub Arena Jakarta"
-                defaultValue={venue?.name ?? ""}
+                value={form.name}
+                onChange={handleFieldChange("name")}
                 required
               />
             </div>
@@ -195,6 +239,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                     id="create-venue-slug"
                     name="slug"
                     placeholder="smash-padel-club-kemang"
+                    value={form.slug}
+                    onChange={handleFieldChange("slug")}
                     required
                   />
                 </div>
@@ -204,6 +250,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                     id="create-venue-city"
                     name="city"
                     placeholder="Jakarta"
+                    value={form.city}
+                    onChange={handleFieldChange("city")}
                     required
                   />
                 </div>
@@ -216,7 +264,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                     id="edit-venue-city"
                     name="city"
                     placeholder="Jakarta"
-                    defaultValue={venue?.city ?? ""}
+                    value={form.city}
+                    onChange={handleFieldChange("city")}
                     required
                   />
                 </div>
@@ -226,7 +275,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                     id="edit-venue-phone"
                     name="phone"
                     placeholder="+62 812-xxxx-xxxx"
-                    defaultValue={venue?.phone ?? ""}
+                    value={form.phone}
+                    onChange={handleFieldChange("phone")}
                   />
                 </div>
               </div>
@@ -238,7 +288,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                 id={`${mode}-venue-address`}
                 name="address"
                 placeholder="Jl. Sudirman No. 123, Jakarta Selatan"
-                defaultValue={venue?.address ?? ""}
+                value={form.address}
+                onChange={handleFieldChange("address")}
                 required
               />
             </div>
@@ -251,6 +302,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                     id="create-venue-phone"
                     name="phone"
                     placeholder="081234567890"
+                    value={form.phone}
+                    onChange={handleFieldChange("phone")}
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -260,6 +313,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                     name="email"
                     type="email"
                     placeholder="info@sportbook.com"
+                    value={form.email}
+                    onChange={handleFieldChange("email")}
                   />
                 </div>
               </div>
@@ -271,12 +326,14 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                   name="email"
                   type="email"
                   placeholder="info@sportbook.com"
-                  defaultValue={venue?.email ?? ""}
+                  value={form.email}
+                  onChange={handleFieldChange("email")}
                 />
               </div>
             )}
 
             <ImageUploadField
+              key={`${mode}-${venue?.slug ?? "new"}-${open ? "open" : "closed"}`}
               id={`${mode}-venue-coverImage`}
               name="coverImage"
               label="Gambar cover"
@@ -289,7 +346,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                 id={`${mode}-venue-description`}
                 name="description"
                 placeholder="Deskripsi singkat tentang venue..."
-                defaultValue={venue?.description ?? ""}
+                value={form.description}
+                onChange={handleFieldChange("description")}
                 rows={3}
               />
             </div>
@@ -300,7 +358,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                 id={`${mode}-venue-facilities`}
                 name="facilities"
                 placeholder="Free Wi-Fi, AC Lounge, Hot Shower, Parkir Luas"
-                defaultValue={venue?.facilities?.join(", ") ?? ""}
+                value={form.facilities}
+                onChange={handleFieldChange("facilities")}
               />
               <p className="text-xs text-slate-500">Pisahkan dengan koma.</p>
             </div>
@@ -331,7 +390,8 @@ export function VenueFormDialog(props: VenueFormDialogProps) {
                   type="number"
                   min={1}
                   placeholder="1"
-                  defaultValue={venue?.popularityRank ?? ""}
+                  value={form.popularityRank}
+                  onChange={handleFieldChange("popularityRank")}
                 />
                 <p className="text-xs text-muted-foreground">
                   Angka terkecil tampil paling depan.

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { KeyRound } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { AuthField } from "@/components/auth/auth-field";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -48,14 +49,20 @@ export function ChangePasswordView() {
       const payload = await response.json();
 
       if (!response.ok) {
-        setError(payload.error ?? "Gagal mengganti password.");
+        const msg = payload.error ?? "Gagal mengganti password.";
+        setError(msg);
+        toast.error(msg);
         return;
       }
 
-      setSuccess("Password berhasil diubah. Perangkat lain telah logout.");
+      const msg = "Password berhasil diubah. Perangkat lain telah logout.";
+      setSuccess(msg);
+      toast.success(msg);
       form.reset();
     } catch {
-      setError("Jaringan gagal. Coba lagi.");
+      const msg = "Jaringan gagal. Coba lagi.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

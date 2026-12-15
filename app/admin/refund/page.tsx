@@ -2,9 +2,11 @@
 
 // Menyimpan data daftar refund dan status aksi.
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 // Format rupiah sesuai tampilan SportBook.
 import { formatRupiah } from "@/lib/common/format-rupiah";
+import { ConfirmDialog } from "@/components/admin/shared/confirm-dialog";
 
 // Bentuk data yang dikembalikan API admin.
 type RefundRow = {
@@ -25,6 +27,14 @@ type RefundRow = {
   user: { name: string; email: string };
 };
 
+type PendingAction = {
+  id: string;
+  action: "approve" | "mark-refunded";
+  title: string;
+  description: string;
+  confirmText: string;
+};
+
 // Halaman admin untuk melihat dan menangani permintaan refund.
 export default function AdminRefundsPage() {
   // Simpan daftar request refund.
@@ -32,6 +42,8 @@ export default function AdminRefundsPage() {
 
   // Simpan pesan error atau sukses.
   const [message, setMessage] = useState("");
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [loadingAction, setLoadingAction] = useState(false);
 
   // Muat daftar permintaan saat halaman dibuka.
   async function loadRefunds() {
@@ -41,7 +53,9 @@ export default function AdminRefundsPage() {
     if (response.ok) {
       setRows(result.data);
     } else {
-      setMessage(result.error ?? "Gagal memuat daftar refund");
+      const msg = result.error ?? "Gagal memuat daftar refund";
+      setMessage(msg);
+      toast.error(msg);
     }
   }
 
@@ -59,11 +73,16 @@ export default function AdminRefundsPage() {
         if (ok) {
           setRows(result.data);
         } else {
-          setMessage(result.error ?? "Gagal memuat daftar refund");
+          const msg = result.error ?? "Gagal memuat daftar refund";
+          setMessage(msg);
+          toast.error(msg);
         }
       })
       .catch(() => {
-        if (!cancelled) setMessage("Gagal memuat daftar refund");
+        if (!cancelled) {
+          setMessage("Gagal memuat daftar refund");
+          toast.error("Gagal memuat daftar refund");
+        }
       });
 
     return () => {
@@ -76,31 +95,31 @@ export default function AdminRefundsPage() {
     id: string,
     action: "approve" | "reject" | "mark-refunded",
   ) {
-    if (
-      action === "approve" &&
-      !window.confirm("Setujui dan kirim permintaan refund penuh ke Midtrans?")
-    ) {
-      return;
-    }
-
-    if (
-      action === "mark-refunded" &&
-      !window.confirm("Pastikan refund manual sudah benar-benar dikirim ke pengguna.")
-    ) {
-      return;
-    }
-
     const adminNote = window.prompt("Catatan admin (boleh dikosongkan)") ?? "";
 
-    const response = await fetch(`/api/admin/refund-requests/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, adminNote }),
-    });
+    setLoadingAction(true);
+    try {
+      const response = await fetch(`/api/admin/refund-requests/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, adminNote }),
+      });
 
-    const result = await response.json();
-    setMessage(result.message ?? result.error ?? "Status diperbarui");
-    await loadRefunds();
+      const result = await response.json();
+      const msg = result.message ?? result.error ?? "Status diperbarui";
+      setMessage(msg);
+      if (response.ok) {
+        toast.success(msg);
+      } else {
+        toast.error(msg);
+      }
+      await loadRefunds();
+    } catch {
+      toast.error("Gagal memproses permintaan refund");
+    } finally {
+      setLoadingAction(false);
+      setPendingAction(null);
+    }
   }
 
   // Tampilkan daftar permintaan untuk ditinjau.
@@ -132,7 +151,7 @@ export default function AdminRefundsPage() {
                   {row.user.name} · {row.user.email}
                 </p>
                 <p className="text-sm text-slate-600">
-                  {row.booking.court.venue.name} — {row.booking.court.name}
+                  {row.booking.court.venue.name} - {row.booking.court.name}
                 </p>
               </div>
 
@@ -157,7 +176,16 @@ export default function AdminRefundsPage() {
               <div className="mt-4 flex gap-2">
                 <button
                   className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-medium text-white"
-                  onClick={() => void decide(row.id, "approve")}
+                  onClick={() =>
+                    setPendingAction({
+                      id: row.id,
+                      action: "approve",
+                      title: "Setujui refund?",
+                      description:
+                        "Permintaan refund penuh akan dikirim ke Midtrans. Lanjutkan?",
+                      confirmText: "Setujui",
+                    })
+                  }
                 >
                   Setujui
                 </button>
@@ -174,7 +202,16 @@ export default function AdminRefundsPage() {
               <div className="mt-4">
                 <button
                   className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-medium text-white"
-                  onClick={() => void decide(row.id, "mark-refunded")}
+                  onClick={() =>
+                    setPendingAction({
+                      id: row.id,
+                      action: "mark-refunded",
+                      title: "Tandai refund manual selesai?",
+                      description:
+                        "Pastikan refund manual sudah benar-benar dikirim ke pengguna sebelum melanjutkan.",
+                      confirmText: "Tandai selesai",
+                    })
+                  }
                 >
                   Tandai Refund Manual Selesai
                 </button>
@@ -183,6 +220,22 @@ export default function AdminRefundsPage() {
           </article>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={!!pendingAction}
+        onOpenChange={(open) => {
+          if (!open) setPendingAction(null);
+        }}
+        title={pendingAction?.title ?? ""}
+        description={pendingAction?.description ?? ""}
+        confirmText={pendingAction?.confirmText ?? "Lanjutkan"}
+        confirmVariant="default"
+        loading={loadingAction}
+        onConfirm={() => {
+          if (!pendingAction) return;
+          void decide(pendingAction.id, pendingAction.action);
+        }}
+      />
     </main>
   );
 }

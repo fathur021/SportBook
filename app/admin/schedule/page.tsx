@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import toast from "react-hot-toast";
 import {
   CalendarDays,
   ChevronLeft,
@@ -171,9 +172,13 @@ export default function AdminSchedulePage() {
       }).unwrap();
       setSelectedBooking(updated);
       refetchBookings();
+
+      if (newStatus === "CONFIRMED") toast.success("Booking berhasil dikonfirmasi");
+      if (newStatus === "CANCELLED") toast.success("Booking berhasil dibatalkan");
+      if (newStatus === "COMPLETED") toast.success("Booking berhasil diselesaikan");
     } catch (err) {
       console.error("Gagal mengubah status booking:", err);
-      alert("Gagal memperbarui status booking. Silakan coba lagi.");
+      toast.error("Gagal memperbarui status booking. Silakan coba lagi.");
     }
   };
 

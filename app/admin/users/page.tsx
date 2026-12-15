@@ -8,6 +8,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { UserTable } from "@/components/admin/users/user-table";
 import { Button } from "@/components/ui/button";
@@ -69,9 +70,12 @@ export default function AdminUsersPage() {
     setActionError(null);
     try {
       await updateUserRole({ userId, role }).unwrap();
+      toast.success("Role user berhasil diperbarui");
     } catch (error) {
       const apiError = error as { data?: { error?: string } };
-      setActionError(apiError.data?.error ?? "Gagal mengubah role user")
+      const msg = apiError.data?.error ?? "Gagal mengubah role user";
+      setActionError(msg);
+      toast.error(msg);
     }
   }
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { VenueFormDialog } from "@/components/admin/venues/venue-form-dialog";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import {
   useDeleteVenueMutation,
   useToggleVenueMutation,
 } from "@/lib/redux/admin-api";
+import { ConfirmDialog } from "@/components/admin/shared/confirm-dialog";
 
 type VenueItem = {
   id: string;
@@ -34,6 +36,7 @@ type VenueRowActionsProps = {
 
 export function VenueRowActions({ item }: VenueRowActionsProps) {
   const [active, setActive] = useState(item.isActive);
+  const [openDelete, setOpenDelete] = useState(false); // Atur buka/tutup popup konfirmasi hapus
   const [toggleVenue, { isLoading: isLoadingToggle }] =
     useToggleVenueMutation();
   const [deleteVenue, { isLoading: isLoadingDelete }] =
@@ -48,26 +51,20 @@ export function VenueRowActions({ item }: VenueRowActionsProps) {
         slug: item.slug,
         isActive: newStatus,
       }).unwrap();
+      toast.success(newStatus ? "Venue diaktifkan" : "Venue dinonaktifkan");
     } catch (error: unknown) {
-      alert(getApiErrorMessage(error, "Gagal mengubah status venue"));
+      toast.error(getApiErrorMessage(error, "Gagal mengubah status venue"));
       setActive(!newStatus);
     }
   }
 
   async function handleDelete() {
-    if (!confirm(`Yakin ingin menghapus permanen "${item.name}"?`)) return;
-    if (
-      !confirm(
-        "PERINGATAN: Tindakan ini tidak bisa dibatalkan! Semua court, booking, dan pembayaran terkait juga akan dihapus.",
-      )
-    ) {
-      return;
-    }
-
     try {
       await deleteVenue(item.slug).unwrap();
+      setOpenDelete(false);
+      toast.success("Venue berhasil dihapus");
     } catch (error: unknown) {
-      alert(getApiErrorMessage(error, "Gagal menghapus venue"));
+      toast.error(getApiErrorMessage(error, "Gagal menghapus venue"));
     }
   }
 
@@ -94,16 +91,27 @@ export function VenueRowActions({ item }: VenueRowActionsProps) {
         disabled={isLoadingToggle}
       />
 
+      {/* Tombol ini hanya membuka popup konfirmasi */}
       <Button
         variant="ghost"
         size="sm"
-        onClick={handleDelete}
+        onClick={() => setOpenDelete(true)}
         disabled={isLoadingDelete}
         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
       >
         <Trash2 data-icon="inline-start" size={14} />
         Hapus
       </Button>
+
+      <ConfirmDialog
+        open={openDelete}
+        onOpenChange={setOpenDelete}
+        title="Hapus venue?"
+        description={`Yakin ingin menghapus "${item.name}"? Tindakan ini tidak bisa dibatalkan dan data terkait juga akan ikut terhapus.`}
+        confirmText="Hapus"
+        loading={isLoadingDelete}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

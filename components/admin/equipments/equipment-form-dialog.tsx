@@ -1,8 +1,9 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation"; // ← useRouter untuk refresh tanpa reload
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
+import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +24,7 @@ type EquipmentFormDialogProps = {
 };
 
 export function EquipmentFormDialog({ trigger }: EquipmentFormDialogProps) {
-  const router = useRouter(); // ← untuk refresh data tanpa reload halaman
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const pathname = usePathname();
@@ -53,16 +54,17 @@ export function EquipmentFormDialog({ trigger }: EquipmentFormDialogProps) {
 
       if (!res.ok) {
         const error = await res.json();
-        alert(error.error || "Gagal menyimpan equipment");
+        toast.error(error.error || "Gagal menyimpan equipment");
         return;
       }
 
+      toast.success("Equipment berhasil ditambahkan");
       form.reset();
       setOpen(false);
-      router.refresh(); // ← refresh data server component tanpa reload halaman
+      router.refresh();
     } catch (err) {
       console.error("Gagal menyimpan equipment:", err);
-      alert("Terjadi kesalahan saat menyimpan equipment");
+      toast.error("Terjadi kesalahan saat menyimpan equipment");
     } finally {
       setLoading(false);
     }

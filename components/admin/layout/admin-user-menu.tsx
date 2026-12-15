@@ -12,6 +12,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { ConfirmDialog } from "@/components/admin/shared/confirm-dialog";
 import { cn } from "@/lib/common/utils";
 
 type AdminUserMenuProps = {
@@ -22,16 +23,26 @@ type AdminUserMenuProps = {
 export function AdminUserMenu({ name, email }: AdminUserMenuProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false); // Atur popup konfirmasi logout
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
-    setOpen(false);
-    await authClient.signOut();
-    router.push("/");
-    router.refresh();
+    setLoggingOut(true);
+    try {
+      const result = await authClient.signOut();
+      if (result?.error) return;
+
+      setConfirmLogout(false);
+      router.push("/");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
@@ -70,13 +81,29 @@ export function AdminUserMenu({ name, email }: AdminUserMenuProps) {
             variant="ghost"
             size="sm"
             className="w-full justify-start gap-2 px-2 text-red-600 hover:bg-red-50 hover:text-red-600"
-            onClick={handleLogout}
+            onClick={() => {
+              setOpen(false);
+              setConfirmLogout(true);
+            }}
           >
             <LogOutIcon className="h-4 w-4" />
             Keluar
           </Button>
         </div>
       </PopoverContent>
-    </Popover>
+      </Popover>
+
+      {/* Konfirmasi sebelum logout */}
+      <ConfirmDialog
+        open={confirmLogout}
+        onOpenChange={setConfirmLogout}
+        title="Yakin ingin keluar?"
+        description="Sesi akun ini akan diakhiri. Kamu perlu masuk lagi untuk melanjutkan."
+        confirmText="Keluar"
+        confirmVariant="default"
+        loading={loggingOut}
+        onConfirm={handleLogout}
+      />
+    </>
   );
 }
