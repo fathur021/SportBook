@@ -21,6 +21,7 @@ export type MyBookingItem = {
   paymentStatus: string | null;
   paymentMethod: string;
   refundStatus: string | null;
+  refundWindowOpen: boolean
 };
 
 type BookingRow = {
@@ -70,6 +71,13 @@ function isPastEndTime(row: BookingRow) {
 
   return endEpoch <= Date.now();
 }
+function isPastStartTime(row: BookingRow) {
+  const startEpoch = toBookingEpoch(row.playDate, row.startTime);
+
+  if (Number.isNaN(startEpoch)) return false;
+
+  return startEpoch <= Date.now();
+}
 
 function toTabStatus(row: BookingRow): BookingStatus {
   if (row.status === "COMPLETED") return "completed";
@@ -118,6 +126,7 @@ export function toMyBookingItem(row: BookingRow): MyBookingItem {
       ? row.payment.method.toUpperCase()
       : "-",
     refundStatus: row.refundRequests[0]?.status ?? null,
+    refundWindowOpen: !isPastStartTime(row),
   };
 }
 

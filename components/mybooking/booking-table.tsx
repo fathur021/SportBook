@@ -126,7 +126,7 @@ export function BookingTable({ bookings, onReview, reviewedIds }: BookingTablePr
                           </Link>
                         </>
                       )}
-                      {booking.paymentStatus === "PAID" ? (
+                      {booking.paymentStatus === "PAID" && booking.refundWindowOpen ? (
                         <RefundRequestButton
                           bookingId={booking.id}
                           refundStatus={booking.refundStatus}

@@ -9,6 +9,8 @@ export function findBookingForRefund(bookingId: string) {
     select: {
       id: true,
       userId: true,
+      playDate:true,
+      startTime:true,
       payment: {
         select: {
           id: true,

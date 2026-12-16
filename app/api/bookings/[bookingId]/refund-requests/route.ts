@@ -8,6 +8,7 @@ import {
   RefundBookingAccessDeniedError,
   RefundBookingNotFoundError,
   RefundPaymentNotPaidError,
+  RefundBookingAlreadyStartedError
 } from "@/modules/refunds/refund.service";
 
 // Menangani pengajuan refund pengguna.
@@ -59,6 +60,9 @@ export async function POST(
     }
     if (error instanceof RefundPaymentNotPaidError) {
       return Response.json({ error: error.message }, { status: 409 });
+    }
+    if (error instanceof RefundBookingAlreadyStartedError) {
+      return Response.json({ error: error.message }, { status: 400 });
     }
     throw error;
   }

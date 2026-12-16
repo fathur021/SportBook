@@ -2,11 +2,19 @@ import {
   createRefundRequest,
   findBookingForRefund,
 } from "./refund.repository";
+import { toBookingEpoch } from "@/lib/common/datetime";
 
 export class RefundBookingNotFoundError extends Error {
   constructor() {
     super("Booking tidak ditemukan");
     this.name = "RefundBookingNotFoundError";
+  }
+}
+
+export class RefundBookingAlreadyStartedError extends Error {
+  constructor() {
+    super("Refund hanya bisa diajukan sebelum jadwal mulai");
+    this.name = "RefundBookingAlreadyStartedError";
   }
 }
 
@@ -42,6 +50,10 @@ export async function createRefundRequestService(input: {
 
   if (!booking.payment || booking.payment.status !== "PAID") {
     throw new RefundPaymentNotPaidError();
+  }
+  const startEpoch = toBookingEpoch(booking.playDate, booking.startTime);
+  if (Number.isNaN(startEpoch) || startEpoch <= Date.now()) {
+    throw new RefundBookingAlreadyStartedError();
   }
 
   return createRefundRequest({

@@ -130,7 +130,7 @@ export function BookingCard({ booking, onReview, reviewedIds }: BookingCardProps
               </Link>
             </div>
           )}
-          {booking.paymentStatus === "PAID" ? (
+          {booking.paymentStatus === "PAID"  && booking.refundWindowOpen ? (
             <RefundRequestButton
               bookingId={booking.id}
               refundStatus={booking.refundStatus}
