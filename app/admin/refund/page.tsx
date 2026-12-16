@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 
 // Format rupiah sesuai tampilan SportBook.
 import { formatRupiah } from "@/lib/common/format-rupiah";
-import { ConfirmDialog } from "@/components/admin/shared/confirm-dialog";
+import { RefundActionDialog } from "@/components/admin/refund/refund-action-dialog";
 
 // Bentuk data yang dikembalikan API admin.
 type RefundRow = {
@@ -29,10 +29,11 @@ type RefundRow = {
 
 type PendingAction = {
   id: string;
-  action: "approve" | "mark-refunded";
+  action: "approve" | "reject" | "mark-refunded";
   title: string;
   description: string;
   confirmText: string;
+  note: string; // Catatan lama yang ditampilkan di dialog
 };
 
 // Halaman admin untuk melihat dan menangani permintaan refund.
@@ -94,9 +95,8 @@ export default function AdminRefundsPage() {
   async function decide(
     id: string,
     action: "approve" | "reject" | "mark-refunded",
+    adminNote: string,
   ) {
-    const adminNote = window.prompt("Catatan admin (boleh dikosongkan)") ?? "";
-
     setLoadingAction(true);
     try {
       const response = await fetch(`/api/admin/refund-requests/${id}`, {
@@ -184,6 +184,7 @@ export default function AdminRefundsPage() {
                       description:
                         "Permintaan refund penuh akan dikirim ke Midtrans. Lanjutkan?",
                       confirmText: "Setujui",
+                      note: row.adminNote ?? "",
                     })
                   }
                 >
@@ -191,7 +192,17 @@ export default function AdminRefundsPage() {
                 </button>
                 <button
                   className="rounded-md border px-3 py-2 text-sm font-medium"
-                  onClick={() => void decide(row.id, "reject")}
+                  onClick={() =>
+                    setPendingAction({
+                      id: row.id,
+                      action: "reject",
+                      title: "Tolak refund?",
+                      description:
+                        "Permintaan refund akan ditolak. Catatan admin boleh diisi jika perlu.",
+                      confirmText: "Tolak",
+                      note: row.adminNote ?? "",
+                    })
+                  }
                 >
                   Tolak
                 </button>
@@ -210,6 +221,7 @@ export default function AdminRefundsPage() {
                       description:
                         "Pastikan refund manual sudah benar-benar dikirim ke pengguna sebelum melanjutkan.",
                       confirmText: "Tandai selesai",
+                      note: row.adminNote ?? "",
                     })
                   }
                 >
@@ -221,7 +233,7 @@ export default function AdminRefundsPage() {
         ))}
       </div>
 
-      <ConfirmDialog
+      <RefundActionDialog
         open={!!pendingAction}
         onOpenChange={(open) => {
           if (!open) setPendingAction(null);
@@ -229,11 +241,11 @@ export default function AdminRefundsPage() {
         title={pendingAction?.title ?? ""}
         description={pendingAction?.description ?? ""}
         confirmText={pendingAction?.confirmText ?? "Lanjutkan"}
-        confirmVariant="default"
+        initialNote={pendingAction?.note ?? ""}
         loading={loadingAction}
-        onConfirm={() => {
+        onConfirm={(adminNote) => {
           if (!pendingAction) return;
-          void decide(pendingAction.id, pendingAction.action);
+          void decide(pendingAction.id, pendingAction.action, adminNote);
         }}
       />
     </main>
