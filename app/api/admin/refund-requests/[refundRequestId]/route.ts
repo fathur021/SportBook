@@ -5,6 +5,10 @@ import { prisma } from "@/lib/common/prisma";
 
 import { requestMidtransRefund } from "@/lib/payment/midtrans-refund";
 import { requireAdmin } from "@/modules/auth/auth.guard";
+import {
+  RefundRequestNotFoundError,
+  updateRefundAdminNoteService,
+} from "@/modules/refunds/refund.service";
 
 // Admin menyetujui atau menolak satu permintaan refund.
 export async function PATCH(
@@ -31,7 +35,7 @@ export async function PATCH(
 
   const parsed = z
     .object({
-      action: z.enum(["approve", "reject", "mark-refunded"]),
+      action: z.enum(["approve", "reject", "mark-refunded", "update-note"]),
       adminNote: z.string().trim().max(500).optional(),
     })
     .safeParse(body);
@@ -53,6 +57,24 @@ export async function PATCH(
       { status: 404 },
     );
   }
+
+  // Edit catatan tidak mengubah status, jadi ditangani sebelum aksi lain.
+  if (parsed.data.action === "update-note") {
+    try {
+      await updateRefundAdminNoteService({
+        refundRequestId,
+        adminNote: parsed.data.adminNote ?? "",
+      });
+
+      return Response.json({ message: "Catatan admin diperbarui" });
+    } catch (error) {
+      if (error instanceof RefundRequestNotFoundError) {
+        return Response.json({ error: error.message }, { status: 404 });
+      }
+      throw error;
+    }
+  }
+
   // Refund manual hanya bisa ditandai selesai setelah perlu ditangani manual.
   if (parsed.data.action === "mark-refunded") {
     if (refundRequest.status !== "MANUAL_REQUIRED") {

@@ -67,3 +67,13 @@ export function createRefundRequest(input: {
     return { created: true as const, refundRequest };
   });
 }
+// Perbarui catatan admin tanpa mengubah status atau data refund lain.
+export function updateRefundAdminNote(input: {
+  refundRequestId: string;
+  adminNote: string | null;
+}) {
+  return prisma.refundRequest.updateMany({
+    where: { id: input.refundRequestId },
+    data: { adminNote: input.adminNote },
+  });
+}

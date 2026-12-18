@@ -1,6 +1,7 @@
 import {
   createRefundRequest,
   findBookingForRefund,
+  updateRefundAdminNote,
 } from "./refund.repository";
 import { toBookingEpoch } from "@/lib/common/datetime";
 
@@ -11,6 +12,12 @@ export class RefundBookingNotFoundError extends Error {
   }
 }
 
+export class RefundRequestNotFoundError extends Error {
+  constructor() {
+    super("Permintaan refund tidak ditemukan");
+    this.name = "RefundRequestNotFoundError";
+  }
+}
 export class RefundBookingAlreadyStartedError extends Error {
   constructor() {
     super("Refund hanya bisa diajukan sebelum jadwal mulai");
@@ -63,4 +70,20 @@ export async function createRefundRequestService(input: {
     amount: booking.payment.amount,
     reason: input.reason,
   });
+}
+
+export async function updateRefundAdminNoteService(input: {
+  refundRequestId: string;
+  adminNote: string;
+}) {
+  const adminNote = input.adminNote.trim() || null;
+  const result = await updateRefundAdminNote({
+    refundRequestId: input.refundRequestId,
+    adminNote,
+  });
+  if (result.count !== 1) {
+    throw new RefundRequestNotFoundError();
+  }
+
+  return { adminNote };
 }

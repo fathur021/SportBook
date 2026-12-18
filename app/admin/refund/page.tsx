@@ -45,6 +45,9 @@ export default function AdminRefundsPage() {
   const [message, setMessage] = useState("");
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [loadingAction, setLoadingAction] = useState(false);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
 
   // Muat daftar permintaan saat halaman dibuka.
   async function loadRefunds() {
@@ -122,6 +125,32 @@ export default function AdminRefundsPage() {
     }
   }
 
+  // Simpan catatan admin tanpa mengubah status refund.
+  async function saveNote(id: string) {
+    setSavingNote(true);
+    try {
+      const response = await fetch(`/api/admin/refund-requests/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update-note", adminNote: noteDraft }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        toast.error(result.error ?? "Gagal menyimpan catatan");
+        return;
+      }
+
+      toast.success("Catatan admin diperbarui");
+      setEditingNoteId(null);
+      await loadRefunds();
+    } catch {
+      toast.error("Gagal menyimpan catatan");
+    } finally {
+      setSavingNote(false);
+    }
+  }
+
   // Tampilkan daftar permintaan untuk ditinjau.
   return (
     <main className="space-y-6">
@@ -166,11 +195,62 @@ export default function AdminRefundsPage() {
 
             <p className="mt-3 whitespace-pre-wrap text-sm">{row.reason}</p>
 
-            {row.adminNote ? (
-              <p className="mt-2 text-sm text-slate-600">
-                Catatan: {row.adminNote}
-              </p>
-            ) : null}
+            {editingNoteId === row.id ? (
+              <div className="mt-2 space-y-2">
+                <textarea
+                  value={noteDraft}
+                  onChange={(event) => setNoteDraft(event.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  className="w-full rounded-md border p-2 text-sm"
+                  placeholder="Tulis catatan admin"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm text-white disabled:opacity-50"
+                    disabled={savingNote}
+                    onClick={() => void saveNote(row.id)}
+                  >
+                    {savingNote ? "Menyimpan..." : "Simpan"}
+                  </button>
+                  <button
+                    type="button"
+                    className="rounded-md border px-3 py-1.5 text-sm"
+                    onClick={() => setEditingNoteId(null)}
+                  >
+                    Batal
+                  </button>
+                </div>
+              </div>
+            ) : row.adminNote ? (
+              <div className="mt-2 flex items-start gap-2">
+                <p className="flex-1 text-sm text-slate-600">
+                  Catatan: {row.adminNote}
+                </p>
+                <button
+                  type="button"
+                  className="text-sm font-medium text-emerald-700"
+                  onClick={() => {
+                    setNoteDraft(row.adminNote ?? "");
+                    setEditingNoteId(row.id);
+                  }}
+                >
+                  Edit Catatan
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="mt-2 text-sm font-medium text-emerald-700"
+                onClick={() => {
+                  setNoteDraft("");
+                  setEditingNoteId(row.id);
+                }}
+              >
+                Tambah Catatan
+              </button>
+            )}
 
             {row.status === "REQUESTED" ? (
               <div className="mt-4 flex gap-2">
